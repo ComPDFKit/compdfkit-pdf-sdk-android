@@ -27,9 +27,11 @@ import com.compdfkit.tools.annotation.pdfproperties.pdfstamp.adapter.CustomStamp
 import com.compdfkit.tools.annotation.pdfproperties.pdfstamp.bean.CCustomStampBean;
 import com.compdfkit.tools.annotation.pdfproperties.pdfstamp.bean.CTextStampBean;
 import com.compdfkit.tools.annotation.pdfproperties.pdfstamp.data.CStampDatas;
+import com.compdfkit.tools.common.pdf.CPDFApplyConfigUtil;
 import com.compdfkit.tools.common.utils.dialog.CAlertDialog;
 import com.compdfkit.tools.common.utils.dialog.CImportImageDialogFragment;
 import com.compdfkit.tools.common.utils.threadpools.CThreadPoolUtils;
+import com.compdfkit.tools.common.utils.viewutils.CViewUtils;
 import com.compdfkit.tools.common.views.pdfproperties.basic.CBasicPropertiesFragment;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 
@@ -68,7 +70,9 @@ public class CStampCustomFragment extends CBasicPropertiesFragment {
         fabAdd.setOnClickListener(v -> {
             CAddStampSwichDialogFragment addStampDialog = CAddStampSwichDialogFragment.newInstance();
             addStampDialog.setAddTextStampClickListener(v1 -> {
-                addStampLauncher.launch(new Intent(getContext(), CAddCustomStampActivity.class));
+                Intent intent = new Intent(getContext(), CAddCustomStampActivity.class);
+                intent.putExtra(CAddCustomStampActivity.EXTRA_THEME_ID, toolsThemeId());
+                addStampLauncher.launch(intent);
                 addStampDialog.dismiss();
             });
             addStampDialog.setAddImageStampClickListener(v1 -> {
@@ -86,6 +90,12 @@ public class CStampCustomFragment extends CBasicPropertiesFragment {
             });
             addStampDialog.show(getChildFragmentManager(), "addStampDialog");
         });
+    }
+
+    @SuppressWarnings("deprecation")
+    private int toolsThemeId() {
+        int themeId = CViewUtils.findToolsThemeId(this);
+        return themeId != 0 ? themeId : CPDFApplyConfigUtil.getInstance().getGlobalThemeId();
     }
 
     @Override

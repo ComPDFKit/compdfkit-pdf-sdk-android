@@ -25,7 +25,7 @@ import com.compdfkit.core.document.CPDFDocument;
 import com.compdfkit.core.watermark.CPDFWatermark;
 import com.compdfkit.tools.R;
 import com.compdfkit.tools.common.basic.fragment.CBasicThemeFragment;
-import com.compdfkit.tools.common.pdf.CPDFApplyConfigUtil;
+import com.compdfkit.tools.common.pdf.CPDFInstanceContext;
 import com.compdfkit.tools.common.pdf.config.CPDFConfiguration;
 import com.compdfkit.tools.common.pdf.config.CPDFWatermarkConfig;
 import com.compdfkit.tools.common.utils.image.CBitmapUtil;
@@ -130,10 +130,15 @@ public class CWatermarkPageFragment extends CBasicThemeFragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         try {
-            CPDFConfiguration configuration = CPDFApplyConfigUtil.getInstance().getConfiguration();
-            if (configuration != null && !TextUtils.isEmpty(configuration.globalConfig.watermark.outsideBackgroundColor)) {
-                int outsideColor = configuration.globalConfig.watermark.getOutsideBackgroundColor();
-                view.setBackgroundColor(outsideColor);
+            // The dialog receives the owning view's watermark config; the global configuration
+            // is only a fallback for callers that pass a config without a background color.
+            CPDFWatermarkConfig backgroundConfig = watermarkConfig;
+            if (backgroundConfig == null || TextUtils.isEmpty(backgroundConfig.outsideBackgroundColor)) {
+                CPDFConfiguration configuration = CPDFInstanceContext.configOf(null);
+                backgroundConfig = configuration != null ? configuration.globalConfig.watermark : null;
+            }
+            if (backgroundConfig != null && !TextUtils.isEmpty(backgroundConfig.outsideBackgroundColor)) {
+                view.setBackgroundColor(backgroundConfig.getOutsideBackgroundColor());
             }
         } catch (Exception ignored) {
         }

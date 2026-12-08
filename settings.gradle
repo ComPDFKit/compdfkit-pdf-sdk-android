@@ -17,7 +17,5 @@ dependencyResolutionManagement {
 rootProject.name = "compdfkit_demo_android"
 include ':PDFViewer'
 include ':ComPDFKit_Tools'
-include ':ComPDFKit_Repo:compdfkit'
-include ':ComPDFKit_Repo:compdfkit-ui'
 include ':Samples'
 include ':Samples_kotlin'

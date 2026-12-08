@@ -40,11 +40,11 @@ public class CSoundContextMenuView implements ContextMenuSoundContentProvider {
 
     @Override
     public View createSoundContentView(CPDFContextMenuHelper helper, CPDFPageView pageView, CPDFSoundAnnotImpl soundAnnotImpl) {
-        ContextMenuView menuView = new ContextMenuView(helper.getReaderView().getContext());
+        ContextMenuView menuView = new ContextMenuView(helper.getReaderView());
 
         CPDFSoundAnnotation soundAnnotation = soundAnnotImpl.onGetAnnotation();
 
-        Map<String, List<ContextMenuConfig.ContextMenuActionItem>> annotationModeConfig = CPDFApplyConfigUtil.getInstance().getAnnotationModeContextMenuConfig();
+        Map<String, List<ContextMenuConfig.ContextMenuActionItem>> annotationModeConfig = CPDFApplyConfigUtil.getInstance().getAnnotationModeContextMenuConfig(helper.getReaderView());
         List<ContextMenuConfig.ContextMenuActionItem> soundContent = annotationModeConfig.get("soundContent");
 
         if (soundContent == null) {
@@ -118,7 +118,7 @@ public class CSoundContextMenuView implements ContextMenuSoundContentProvider {
                         Map<String, Object> extraMap = new HashMap<>();
                         extraMap.put(CPDFCustomEventField.CUSTOM_EVENT_TYPE, CPDFCustomEventType.CONTEXT_MENU_ITEM_TAPPED);
                         extraMap.put(CPDFCustomEventField.ANNOTATION, soundAnnotation);
-                        CPDFCustomEventCallbackHelper.getInstance().notifyClick(contextMenuActionItem.identifier, extraMap);
+                        CPDFCustomEventCallbackHelper.getInstance().notifyClick(helper.getReaderView(), contextMenuActionItem.identifier, extraMap);
                         helper.dismissContextMenu();
                     });
                     break;

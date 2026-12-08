@@ -5,6 +5,7 @@ import androidx.fragment.app.FragmentActivity;
 
 import com.compdfkit.core.annotation.CPDFAnnotation;
 import com.compdfkit.tools.common.pdf.CPDFApplyConfigUtil;
+import com.compdfkit.tools.common.pdf.CPDFInstanceContext;
 import com.compdfkit.tools.common.pdf.CPDFDocumentFragment;
 import com.compdfkit.tools.common.pdf.config.CPDFConfiguration;
 import com.compdfkit.tools.common.utils.viewutils.CViewUtils;
@@ -67,30 +68,18 @@ public class CPDFtextAnnotAttachHelper extends CPDFTextAnnotAttachHelper {
         });
         FragmentActivity fragmentActivity = CViewUtils.getFragmentActivity(readerView.getContext());
         if (fragmentActivity != null) {
+            CViewUtils.bindToolsTheme(editDialog, readerView.getContext());
             editDialog.show(fragmentActivity.getSupportFragmentManager(), "noteEditDialog");
         }
     }
 
     private boolean shouldAutoShowNoteEditDialog() {
-        CPDFConfiguration configuration = CPDFApplyConfigUtil.getInstance().getConfiguration();
+        CPDFConfiguration configuration = CPDFInstanceContext.configOf(readerView);
         return configuration == null || configuration.annotationsConfig == null ||
                 configuration.annotationsConfig.autoShowNoteEditDialog;
     }
 
-    private CPDFDocumentFragment getDocumentFragment(){
-        FragmentActivity fragmentActivity = CViewUtils.getFragmentActivity(readerView.getContext());
-        if (fragmentActivity == null) {
-            return null;
-        }
-        Fragment fragment = fragmentActivity.getSupportFragmentManager().findFragmentByTag("documentFragment");
-        if (fragment instanceof CPDFDocumentFragment){
-            return (CPDFDocumentFragment) fragment;
-        }
-        for (Fragment item : fragmentActivity.getSupportFragmentManager().getFragments()) {
-            if (item instanceof CPDFDocumentFragment) {
-                return (CPDFDocumentFragment) item;
-            }
-        }
-        return null;
+    private CPDFDocumentFragment getDocumentFragment() {
+        return CPDFInstanceContext.fragmentOf(readerView);
     }
 }

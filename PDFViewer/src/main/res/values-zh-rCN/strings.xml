@@ -64,6 +64,58 @@
 
     <string name="the_fonts_data_is_saved_with_the_file">字体数据随文件一起保存</string>
     <string name="tools_annotation_author">注释作者：</string>
+    <string name="multiple_documents_title">多文档</string>
+    <string name="multiple_documents_desc">同时打开两个 PDF，各自使用独立的配置</string>
 
-
+    <!-- 文档对比 -->
+    <string name="compare_old_document">原文件</string>
+    <string name="compare_new_document">新文件</string>
+    <string name="compare_running">正在对比…</string>
+    <string name="compare_status_different">发现差异</string>
+    <string name="compare_status_no_difference">未发现差异</string>
+    <string name="compare_status_failed">对比失败</string>
+    <string name="compare_show_differences">查看差异</string>
+    <string name="compare_differences_title">差异详情</string>
+    <string name="compare_source_sample">示例 %1$d/%2$d · %3$s</string>
+    <string name="compare_source_picked">本地文件：%1$s ↔ %2$s</string>
+    <string name="compare_sample_text">文本差异</string>
+    <string name="compare_sample_pages">页数不同</string>
+    <string name="compare_sample_same">内容相同</string>
+    <string name="compare_next_sample">下一组</string>
+    <string name="compare_choose_files">选择 PDF</string>
+    <string name="compare_pick_old">请选择原文件</string>
+    <string name="compare_pick_new">请选择新文件</string>
+    <string name="compare_pick_cancelled_old">未选择原文件，未做修改。</string>
+    <string name="compare_pick_cancelled_new">未选择新文件，未做修改。</string>
+    <string name="compare_failed_note">对比失败不代表两份文件相同。</string>
+    <string name="compare_summary_pages">原文件 %1$d 页，新文件 %2$d 页。已按相同页码比较第 1–%3$d 页。</string>
+    <string name="compare_summary_extra_pages_old">页数不同：第 %1$d–%2$d 页仅存在于原文件，未比较。</string>
+    <string name="compare_summary_extra_pages_new">页数不同：第 %1$d–%2$d 页仅存在于新文件，未比较。</string>
+    <string name="compare_summary_total">差异共 %1$d 处</string>
+    <string name="compare_summary_groups">文本 %1$d · 图片 %2$d · 注释 %3$d · 路径 %4$d · 底纹 %5$d</string>
+    <string name="compare_scope_note">结果只包含 SDK 在以上五类中报告的差异，每页与相同页码的页面比较。</string>
+    <string name="compare_legend">左为原文件，右为新文件。高亮：绿=插入，红=删除，蓝=替换，黄=其他变化。</string>
+    <string name="compare_view_unavailable">无法生成并排对比视图，可在差异弹窗中查看报告的内容。</string>
+    <string name="compare_entry">第 %1$d 页 ↔ 第 %2$d 页 · %3$s · %4$s</string>
+    <string name="compare_entries_truncated">仅显示前 %1$d 处，共 %2$d 处差异。</string>
+    <string name="compare_failed_license">当前授权不包含文档对比功能。</string>
+    <string name="compare_failed_asset">无法加载内置示例文档。</string>
+    <string name="compare_failed_encrypted">%1$s已加密，暂不支持对比加密文档。</string>
+    <string name="compare_failed_open">无法打开%1$s（%2$s）。</string>
+    <string name="compare_failed_create">无法创建对比。</string>
+    <string name="compare_failed_page">第 %1$d 页对比未返回结果。</string>
+    <string name="compare_failed_exception">对比出错：%1$s</string>
+    <string name="compare_group_text">文本</string>
+    <string name="compare_group_image">图片</string>
+    <string name="compare_group_annot">注释</string>
+    <string name="compare_group_path">路径</string>
+    <string name="compare_group_shading">底纹</string>
+    <string name="compare_type_deleted">删除</string>
+    <string name="compare_type_insert">插入</string>
+    <string name="compare_type_replace">替换</string>
+    <string name="compare_type_image_size_changed">图片尺寸变化</string>
+    <string name="compare_type_annot_insert">新增注释</string>
+    <string name="compare_type_annot_modified">修改注释</string>
+    <string name="compare_type_annot_deleted">删除注释</string>
+    <string name="compare_type_other">其他（%1$d）</string>
 </resources>

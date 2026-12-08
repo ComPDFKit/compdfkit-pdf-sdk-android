@@ -40,7 +40,7 @@ public class CSnippetController {
             CPDFPageView view = (CPDFPageView) readerView.getChildAt(i);
             view.clearScreenShotRect();
         }
-        ctx.getFragment().onBackPressedCallback.setEnabled(true);
+        ctx.getFragment().updateBackPressedCallback(true);
         ctx.getScreenManager().fillScreenChange();
         readerView.setTouchMode(CPDFReaderView.TouchMode.SCREENSHOT);
     }

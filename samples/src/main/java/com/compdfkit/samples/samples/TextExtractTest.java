@@ -86,7 +86,7 @@ public class TextExtractTest extends PDFSamples {
         document.open(FileUtils.getAssetsTempFile(context, "text.pdf"));
         CPDFPage page = document.pageAtIndex(0);
         CPDFTextPage textPage = page.getTextPage();
-        // Extract the text within the range of （0, 0, 500, 500) on the first page
+        // Extract the text within the range of (0, 0, 500, 500) on the first page
         RectF selectRect = new RectF(0f, 0f, 300f, 300f);
         RectF size = page.getSize();
         selectRect = page.convertRectFromPage(false, size.width(), size.height(), selectRect);

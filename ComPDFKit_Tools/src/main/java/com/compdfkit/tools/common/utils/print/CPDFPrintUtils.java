@@ -41,9 +41,9 @@ public class CPDFPrintUtils {
     private static final Handler MAIN_HANDLER = new Handler(Looper.getMainLooper());
 
     /**
-     * @param ：[context, file, pageCounts, isEncrypted]
+     * @param : [context, file, pageCounts, isEncrypted]
      * @return : void
-     * @methodName ：printCurrentDocument 
+     * @methodName : printCurrentDocument
      */
     public static void printCurrentDocument(@NotNull final Activity activity,CPDFDocument document) {
         try {

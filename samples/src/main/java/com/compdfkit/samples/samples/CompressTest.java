@@ -10,6 +10,8 @@
 package com.compdfkit.samples.samples;
 
 import com.compdfkit.core.common.CPDFDocumentException;
+import com.compdfkit.core.document.CPDFCompressionOptions;
+import com.compdfkit.core.document.CPDFCompressionResult;
 import com.compdfkit.core.document.CPDFDocument;
 import com.compdfkit.core.document.CPDFDocument.CPDFCompressAlgorithm;
 import com.compdfkit.core.document.CPDFDocument.CPDFImageOptimizeOptions;
@@ -18,6 +20,7 @@ import com.compdfkit.core.document.CPDFDocument.CPDFOptimizeResult;
 import com.compdfkit.core.document.CPDFDocument.CompressListener;
 import com.compdfkit.core.document.CPDFDocument.OptimizeListener;
 import com.compdfkit.core.document.CPDFDocument.PDFDocumentCompressLevel;
+import com.compdfkit.core.document.CPDFDocumentCompressor;
 import com.compdfkit.samples.PDFSamples;
 import com.compdfkit.samples.R;
 import com.compdfkit.samples.util.FileUtils;
@@ -90,6 +93,7 @@ public class CompressTest extends PDFSamples {
         compressWithImageAlgorithms();
         compressWithProgressAndCancel();
         compressWithLegacyLevels();
+        compressWithDocumentCompressor();
         printFooter();
     }
 
@@ -410,8 +414,87 @@ public class CompressTest extends PDFSamples {
     }
 
     // ------------------------------------------------------------------
+    // Samples 6 : CPDFDocumentCompressor
+    // ------------------------------------------------------------------
+
+    /**
+     * Compresses a file with {@link CPDFDocumentCompressor#compress(String, String, String,
+     * CPDFCompressionOptions)}, the compression-only entry point added in 3.3.0.
+     * <ul>
+     *     <li>It works on file paths and opens its own native document, so no
+     *     {@link CPDFDocument} has to be open. Run it on a worker thread: it throws on the main thread.</li>
+     *     <li>The output must be a new file; an existing output or the input path is rejected.</li>
+     *     <li>The result is a typed {@link CPDFCompressionResult} instead of an exception.</li>
+     * </ul>
+     */
+    private void compressWithDocumentCompressor() {
+        outputListener.println();
+        outputListener.println("Samples 6 : Compress a file with CPDFDocumentCompressor");
+
+        String input = assetPath(IMAGE_DOCUMENT);
+        File output = new File(outputDir(), "Compress/CompressTest_DocumentCompressor.pdf");
+        output.getParentFile().mkdirs();
+        if (output.exists()) {
+            output.delete();
+        }
+
+        CPDFCompressionOptions options = new CPDFCompressionOptions();
+        // Ordinary compression only. MRC targets scanned pages.
+        options.mrc.enabled = false;
+        options.color.targetPpi = STANDARD_TARGET_PPI;
+        options.color.upperPpi = STANDARD_UPPER_PPI;
+        options.color.quality = STANDARD_QUALITY;
+        options.gray.targetPpi = STANDARD_TARGET_PPI;
+        options.gray.upperPpi = STANDARD_UPPER_PPI;
+        options.gray.quality = STANDARD_QUALITY;
+        options.packObjectStreams = true;
+        options.flateUncompressedStreams = true;
+        // Publish the source bytes instead when the result would not be smaller.
+        options.keepOriginalWhenLarger = true;
+
+        CPDFCompressionResult result = CPDFDocumentCompressor.compress(input, output.getAbsolutePath(),
+                null, options);
+        outputListener.println("Status : " + result.status);
+        outputListener.println("Input bytes : " + result.inputBytes + ", output bytes : " + result.outputBytes);
+        outputListener.println("Pages processed : " + result.pagesProcessed
+                + ", kept original : " + result.keptOriginal);
+        if (result.status != CPDFCompressionResult.Status.SUCCESS) {
+            outputListener.println("FAIL : compression did not succeed, native open error "
+                    + result.nativeOpenError);
+            printDividingLine();
+            return;
+        }
+
+        int sourcePages = pageCount(input);
+        int outputPages = pageCount(output.getAbsolutePath());
+        boolean smallerOrKept = result.outputBytes < result.inputBytes || result.keptOriginal;
+        if (sourcePages > 0 && sourcePages == outputPages && smallerOrKept) {
+            outputListener.println("PASS : reopened output has " + outputPages + " page(s), same as the source");
+            addFileList(output.getAbsolutePath());
+            printSizeCompare("CPDFDocumentCompressor", result.inputBytes, output);
+        } else {
+            outputListener.println("FAIL : pages " + sourcePages + " -> " + outputPages
+                    + ", smaller or kept original : " + smallerOrKept);
+        }
+        outputListener.println("Known limitation: MRC compression (options.mrc) is not shown, "
+                + "it needs a scanned document that this sample does not ship.");
+        printDividingLine();
+    }
+
+    // ------------------------------------------------------------------
     // Helpers
     // ------------------------------------------------------------------
+
+    /** Opens a file just to read its page count; returns -1 when it cannot be opened. */
+    private int pageCount(String path) {
+        CPDFDocument document = new CPDFDocument(context);
+        document.open(path);
+        try {
+            return document.isValid() ? document.getPageCount() : -1;
+        } finally {
+            document.close();
+        }
+    }
 
     /**
      * Runs {@link CPDFDocument#optimizeSaveAsCopy(String, CPDFOptimizeOptions, OptimizeListener)}

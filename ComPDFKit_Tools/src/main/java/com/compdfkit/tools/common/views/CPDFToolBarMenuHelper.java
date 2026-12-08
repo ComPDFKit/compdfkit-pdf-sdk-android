@@ -151,7 +151,7 @@ public class CPDFToolBarMenuHelper {
     public static ActionConfig ofDefault(@NonNull ToolBarAction action,
                                          @NonNull View.OnClickListener listener) {
       if (action == ToolBarAction.Custom) {
-        throw new IllegalArgumentException("Custom action please use ofCustom。");
+        throw new IllegalArgumentException("Custom action please use ofCustom.");
       }
       return new ActionConfig(action,
               getDefaultIconRes(action),
@@ -222,7 +222,7 @@ public class CPDFToolBarMenuHelper {
     return v -> {
       switch (toolBarAction){
        case Back:
-          fragment.requireActivity().getOnBackPressedDispatcher().onBackPressed();
+          fragment.handleBackPressed();
          break;
         case Thumbnail:
           CPDFThumbnailConfig thumbnailConfig = fragment.pdfView.getCPDFConfiguration().globalConfig.thumbnail;

@@ -102,6 +102,7 @@ public class CPDFBookmarkFragment extends CBasicThemeFragment {
             });
             FragmentActivity fragmentActivity = CViewUtils.getFragmentActivity(getContext());
             if (fragmentActivity != null){
+                CViewUtils.bindToolsTheme(editBookmarkDialog, this);
                 editBookmarkDialog.show(fragmentActivity.getSupportFragmentManager(), "editBookmarkDialog");
             }
         });
@@ -131,6 +132,7 @@ public class CPDFBookmarkFragment extends CBasicThemeFragment {
             });
             FragmentActivity fragmentActivity = CViewUtils.getFragmentActivity(getContext());
             if (fragmentActivity != null){
+                CViewUtils.bindToolsTheme(editBookmarkDialog, this);
                 editBookmarkDialog.show(fragmentActivity.getSupportFragmentManager(), "editBookmarkDialog");
             }
         });

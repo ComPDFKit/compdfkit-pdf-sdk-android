@@ -54,7 +54,7 @@
 
     <string name="tools_add_watermark">Add Watermark</string>
     <string name="tools_remove_watermark">Remove Watermark</string>
-    <string name="tools_remove_watermark_info">Are you sure to delete the watermarks？</string>
+    <string name="tools_remove_watermark_info">Are you sure to delete the watermarks?</string>
 
     <string name="tools_compdfkit_sample_file_android">ComPDFKit_Sample_File_Android.pdf</string>
     <string name="tools_compdfkit_sample_file_viewer">ComPDFKit_Viewer_Sample_File.pdf</string>
@@ -70,4 +70,57 @@
     <string name="tools_annotation_author">Annotation Author:</string>
     <string name="tools_default_annotation_author_name">Guest</string>
     <string name="tools_new">New</string>
+    <string name="multiple_documents_title">Multiple Documents</string>
+    <string name="multiple_documents_desc">Open two PDFs at once, each with its own configuration</string>
+    <!-- Compare Documents -->
+    <string name="compare_old_document">Old file</string>
+    <string name="compare_new_document">New file</string>
+    <string name="compare_running">Comparing…</string>
+    <string name="compare_status_different">Differences found</string>
+    <string name="compare_status_no_difference">No differences found</string>
+    <string name="compare_status_failed">Comparison failed</string>
+    <string name="compare_show_differences">View differences</string>
+    <string name="compare_differences_title">Differences</string>
+    <string name="compare_source_sample">Sample %1$d/%2$d · %3$s</string>
+    <string name="compare_source_picked">Local files: %1$s ↔ %2$s</string>
+    <string name="compare_sample_text">Text changes</string>
+    <string name="compare_sample_pages">Extra pages</string>
+    <string name="compare_sample_same">Identical files</string>
+    <string name="compare_next_sample">Next sample</string>
+    <string name="compare_choose_files">Choose PDFs</string>
+    <string name="compare_pick_old">Select the old file</string>
+    <string name="compare_pick_new">Select the new file</string>
+    <string name="compare_pick_cancelled_old">No old file selected. Nothing changed.</string>
+    <string name="compare_pick_cancelled_new">No new file selected. Nothing changed.</string>
+    <string name="compare_failed_note">A failed comparison does not mean the files are the same.</string>
+    <string name="compare_summary_pages">Old file: %1$d page(s). New file: %2$d page(s). Compared pages 1–%3$d by matching page numbers.</string>
+    <string name="compare_summary_extra_pages_old">Page counts differ: pages %1$d–%2$d exist only in the old file and were not compared.</string>
+    <string name="compare_summary_extra_pages_new">Page counts differ: pages %1$d–%2$d exist only in the new file and were not compared.</string>
+    <string name="compare_summary_total">Differences reported: %1$d</string>
+    <string name="compare_summary_groups">Text %1$d · Image %2$d · Annotation %3$d · Path %4$d · Shading %5$d</string>
+    <string name="compare_scope_note">Only differences the SDK reports in these five groups are included. Each page is compared with the page of the same number.</string>
+    <string name="compare_legend">Left: old file · Right: new file. Highlights: green = inserted, red = deleted, blue = replaced, yellow = other change.</string>
+    <string name="compare_view_unavailable">The side-by-side view could not be generated; open the differences sheet to see the reported changes.</string>
+    <string name="compare_entry">Page %1$d ↔ Page %2$d · %3$s · %4$s</string>
+    <string name="compare_entries_truncated">Showing the first %1$d of %2$d differences.</string>
+    <string name="compare_failed_license">The current license does not include document comparison.</string>
+    <string name="compare_failed_asset">The bundled sample documents could not be loaded.</string>
+    <string name="compare_failed_encrypted">The %1$s is password protected. Encrypted documents are not supported yet.</string>
+    <string name="compare_failed_open">The %1$s could not be opened (%2$s).</string>
+    <string name="compare_failed_create">The comparison could not be created.</string>
+    <string name="compare_failed_page">Comparing page %1$d returned no result.</string>
+    <string name="compare_failed_exception">The comparison stopped with an error: %1$s</string>
+    <string name="compare_group_text">Text</string>
+    <string name="compare_group_image">Image</string>
+    <string name="compare_group_annot">Annotation</string>
+    <string name="compare_group_path">Path</string>
+    <string name="compare_group_shading">Shading</string>
+    <string name="compare_type_deleted">Deleted</string>
+    <string name="compare_type_insert">Inserted</string>
+    <string name="compare_type_replace">Replaced</string>
+    <string name="compare_type_image_size_changed">Image size changed</string>
+    <string name="compare_type_annot_insert">Annotation added</string>
+    <string name="compare_type_annot_modified">Annotation modified</string>
+    <string name="compare_type_annot_deleted">Annotation deleted</string>
+    <string name="compare_type_other">Other (%1$d)</string>
 </resources>

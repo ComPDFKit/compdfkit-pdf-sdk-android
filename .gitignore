@@ -14,9 +14,7 @@
 .cxx
 local.properties
 /.idea/
-/ComPDFKit_Repo/build/
-/ComPDFKit_Repo/compdfkit/build/
-/ComPDFKit_Repo/compdfkit-ui/build/
+/ComPDFKit_Repo/
 secring.gpg
 compdfkit-mavencentral.gradle
 compdfkit-tools-mavencentral.gradle

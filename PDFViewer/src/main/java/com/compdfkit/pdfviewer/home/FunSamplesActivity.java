@@ -147,11 +147,11 @@ public class FunSamplesActivity extends AppCompatActivity implements View.OnClic
 
     private void openPDF(String path){
         CPDFDocumentActivity.startActivity(this, path, "",
-                CPDFConfigurationUtils.normalConfig(this, "tools_default_configuration.json"));
+                CPDFConfigurationUtils.defaultConfig(this));
     }
 
     private void openPDF(Uri uri){
         CPDFDocumentActivity.startActivity(this, uri, "",
-                CPDFConfigurationUtils.normalConfig(this, "tools_default_configuration.json"));
+                CPDFConfigurationUtils.defaultConfig(this));
     }
 }

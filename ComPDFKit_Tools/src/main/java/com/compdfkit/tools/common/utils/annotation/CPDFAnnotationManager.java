@@ -149,6 +149,7 @@ public class CPDFAnnotationManager {
             if (readerView != null && readerView.getContext() != null) {
                 FragmentActivity fragmentActivity = CViewUtils.getFragmentActivity(readerView.getContext());
                 if (fragmentActivity != null) {
+                    CViewUtils.bindToolsTheme(editDialog, readerView.getContext());
                     editDialog.show(fragmentActivity.getSupportFragmentManager(), "noteEditDialog");
                 }
             }
@@ -244,6 +245,7 @@ public class CPDFAnnotationManager {
         if (readerView != null && readerView.getContext() != null) {
             FragmentActivity fragmentActivity = CViewUtils.getFragmentActivity(readerView.getContext());
             if (fragmentActivity != null) {
+                CViewUtils.bindToolsTheme(editDialog, readerView.getContext());
                 editDialog.show(fragmentActivity.getSupportFragmentManager(), "noteEditDialog");
             }
         }
@@ -269,6 +271,7 @@ public class CPDFAnnotationManager {
             pageView.invalidate();
 
         });
+        CViewUtils.bindToolsTheme(editFragment, pageView);
         editFragment.show(fragmentManager, "editFragment");
     }
 
@@ -291,6 +294,7 @@ public class CPDFAnnotationManager {
             pageView.invalidate();
 
         });
+        CViewUtils.bindToolsTheme(editFragment, pageView);
         editFragment.show(fragmentManager, "editFragment");
     }
 
@@ -346,6 +350,7 @@ public class CPDFAnnotationManager {
                 }
             }
         });
+        CViewUtils.bindToolsTheme(actionEditDialogFragment, pageView);
         actionEditDialogFragment.show(fragmentManager, "actionEdit");
     }
 
@@ -360,6 +365,7 @@ public class CPDFAnnotationManager {
                 showReplyDetailsDialog(pageView, annotImpl, helper);
             }
         });
+        CViewUtils.bindToolsTheme(editReplyDialogFragment, pageView);
         editReplyDialogFragment.show(helper.getFragmentManager(), "addReplyDialogFragment");
     }
 
@@ -371,6 +377,7 @@ public class CPDFAnnotationManager {
             pageView.deleteAnnotation(annotImpl);
             helper.dismissContextMenu();
         });
+        CViewUtils.bindToolsTheme(dialogFragment, pageView);
         dialogFragment.show(helper.getFragmentManager(), "ReplyDetailsDialogFragment");
     }
 
@@ -390,6 +397,7 @@ public class CPDFAnnotationManager {
             styleManager.setDialogHeightCallback(styleDialogFragment,
                 (CPDFReaderView) pageView.getParentView());
         }
+        CViewUtils.bindToolsTheme(styleDialogFragment, pageView);
         styleDialogFragment.show(fragmentManager, "propertiesDialog");
     }
 
@@ -409,6 +417,7 @@ public class CPDFAnnotationManager {
             styleManager.setDialogHeightCallback(styleDialogFragment,
                 (CPDFReaderView) pageView.getParentView());
         }
+        CViewUtils.bindToolsTheme(styleDialogFragment, pageView);
         styleDialogFragment.show(fragmentManager, "propertiesDialog");
     }
 
@@ -430,6 +439,7 @@ public class CPDFAnnotationManager {
             styleManager.setDialogHeightCallback(dialogFragment,
                 (CPDFReaderView) pageView.getParentView());
         }
+        CViewUtils.bindToolsTheme(dialogFragment, pageView);
         dialogFragment.show(fragmentManager, "propertiesDialog");
     }
 

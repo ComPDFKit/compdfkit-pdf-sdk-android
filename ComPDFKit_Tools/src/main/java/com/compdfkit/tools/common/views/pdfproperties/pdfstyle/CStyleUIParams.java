@@ -13,6 +13,7 @@ package com.compdfkit.tools.common.views.pdfproperties.pdfstyle;
 import android.content.Context;
 
 import androidx.annotation.DrawableRes;
+import androidx.annotation.StyleRes;
 
 import com.compdfkit.tools.R;
 import com.compdfkit.tools.common.utils.viewutils.CViewUtils;
@@ -40,21 +41,31 @@ public class CStyleUIParams implements Serializable {
     public @DrawableRes  int backgroundDrawable;
 
     public static CStyleUIParams defaultStyle(Context context, CStyleType styleType){
+        return defaultStyle(context, styleType, 0);
+    }
+
+    /**
+     * @param preferredThemeId theme of the document view the style dialog belongs to, or 0 when
+     *                         unknown; it makes a dialog opened from a dark document dark even
+     *                         though it is shown on the Activity's FragmentManager.
+     */
+    public static CStyleUIParams defaultStyle(Context context, CStyleType styleType,
+                                              @StyleRes int preferredThemeId){
         CStyleUIParams params = new CStyleUIParams();
         params.showToolbar = true;
         params.dimAmount = 0.2F;
         params.backgroundDrawable = R.drawable.tools_annot_style_dialog_window_bg;
         params.dialogStyleType = DialogStyleType.Dialog;
-        params.theme = CViewUtils.getThemeStyle(context, R.attr.compdfkit_BottomSheetDialog_Transparent_Theme);
+        params.theme = CViewUtils.getThemeStyle(context, R.attr.compdfkit_BottomSheetDialog_Transparent_Theme, preferredThemeId);
         if (styleType == CStyleType.ANNOT_STAMP || styleType == CStyleType.ANNOT_SIGNATURE || styleType == CStyleType.FORM_SIGNATURE_FIELDS){
             params.fillScreenHeight = true;
-            params.theme = CViewUtils.getThemeStyle(context, R.attr.compdfkit_BottomSheetDialog_Theme);
+            params.theme = CViewUtils.getThemeStyle(context, R.attr.compdfkit_BottomSheetDialog_Theme, preferredThemeId);
             params.dialogStyleType = CStyleUIParams.DialogStyleType.Activity;
             params.dimAmount = 0F;
         }
         if (styleType == CStyleType.ANNOT_PIC){
             params.showToolbar = false;
-            params.theme = CViewUtils.getThemeStyle(context, R.attr.compdfkit_BottomSheetDialog_Theme);
+            params.theme = CViewUtils.getThemeStyle(context, R.attr.compdfkit_BottomSheetDialog_Theme, preferredThemeId);
         }
         return params;
     }

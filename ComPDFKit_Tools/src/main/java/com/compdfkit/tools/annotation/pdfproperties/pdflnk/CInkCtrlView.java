@@ -23,6 +23,7 @@ import androidx.fragment.app.FragmentActivity;
 
 import com.compdfkit.tools.R;
 import com.compdfkit.tools.common.pdf.CPDFDocumentFragment;
+import com.compdfkit.tools.common.pdf.CPDFInstanceContext;
 import com.compdfkit.tools.common.pdf.config.AnnotationsConfig;
 import com.compdfkit.tools.common.pdf.undo.InkUndoRedoCoordinator;
 import com.compdfkit.tools.common.utils.viewutils.CViewUtils;
@@ -176,21 +177,16 @@ public class CInkCtrlView extends FrameLayout implements View.OnClickListener {
             styleManager.setAnnotStyleFragmentListener(styleDialogFragment);
             FragmentActivity fragmentActivity = CViewUtils.getFragmentActivity(getContext());
             if (fragmentActivity != null) {
+                CViewUtils.bindToolsTheme(styleDialogFragment, getContext());
                 styleDialogFragment.show(fragmentActivity.getSupportFragmentManager(), "annotStyleDialogFragment");
             }
         }
     }
 
     private void changeAnnotToolbarInkColor(){
-        CPDFReaderView readerView = pdfView.getCPdfReaderView();
-        FragmentActivity fragmentActivity = CViewUtils.getFragmentActivity(readerView.getContext());
-        if (fragmentActivity != null){
-            Fragment fragment = fragmentActivity.getSupportFragmentManager()
-                    .findFragmentByTag("documentFragment");
-            if (fragment != null && fragment instanceof CPDFDocumentFragment){
-                CPDFDocumentFragment documentFragment = (CPDFDocumentFragment) fragment;
-                documentFragment.annotationToolbar.updateItemColor();
-            }
+        CPDFDocumentFragment documentFragment = CPDFInstanceContext.fragmentOf(pdfView);
+        if (documentFragment != null && documentFragment.annotationToolbar != null) {
+            documentFragment.annotationToolbar.updateItemColor();
         }
     }
 

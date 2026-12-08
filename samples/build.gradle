@@ -8,7 +8,7 @@ android {
 
     defaultConfig {
         applicationId "com.compdfkit.samples"
-        minSdk 26
+        minSdk rootProject.ext.android.MINSDK
         targetSdk rootProject.ext.android.TARGETSDK
         versionCode rootProject.ext.android.VERSIONCODE as int
         versionName rootProject.ext.android.VERSIONNAME
@@ -48,9 +48,10 @@ dependencies {
     implementation 'androidx.appcompat:appcompat:1.6.1'
     implementation 'com.google.android.material:material:1.9.0'
     implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
+    implementation 'com.github.bumptech.glide:glide:4.15.1'
 
-    api project(path:':ComPDFKit_Repo:compdfkit')
-    api project(path:':ComPDFKit_Repo:compdfkit-ui')
+    api "com.compdf:compdfkit:${rootProject.ext.sdk.COMPDFKIT_SDK_VERSION}"
+    api "com.compdf:compdfkit-ui:${rootProject.ext.sdk.COMPDFKIT_SDK_VERSION}"
 
     api 'androidx.documentfile:documentfile:1.0.1'
 }

@@ -36,6 +36,16 @@
     <activity
       android:exported="false"
       android:name=".home.SettingActivity" />
+    <activity
+      android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|keyboardHidden|density"
+      android:exported="false"
+      android:name=".home.MultipleDocumentsActivity"
+      android:resizeableActivity="true"
+      android:theme="@style/ComPDFKit.Theme.Light" />
+    <activity
+      android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|keyboardHidden|density"
+      android:exported="false"
+      android:name=".home.compare.CompareDocumentsActivity" />
 
     <provider
       android:authorities="${applicationId}.tpdfsdkinitprovider"

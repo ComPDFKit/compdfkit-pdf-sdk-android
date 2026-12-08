@@ -361,6 +361,7 @@ public class CAnnotationToolbar extends FrameLayout {
         });
         FragmentActivity fragmentActivity = CViewUtils.getFragmentActivity(getContext());
         if (fragmentActivity != null) {
+            CViewUtils.bindToolsTheme(dialogFragment, getContext());
             dialogFragment.show(fragmentActivity.getSupportFragmentManager(), "annotStyleDialogFragment");
         }
     }

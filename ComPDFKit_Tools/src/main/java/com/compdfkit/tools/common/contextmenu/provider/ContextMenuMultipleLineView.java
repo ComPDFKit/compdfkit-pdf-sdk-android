@@ -38,6 +38,8 @@ public class ContextMenuMultipleLineView extends LinearLayout {
 
     CFlowLayout flowLayout;
 
+    private ContextMenuConfig contextMenuConfig;
+
     ContextMenuView secondView = null;
     public ContextMenuMultipleLineView(Context context) {
         this(context, null);
@@ -55,23 +57,41 @@ public class ContextMenuMultipleLineView extends LinearLayout {
         LayoutInflater.from(context).inflate(R.layout.tools_context_menu_mulit_line_root_layout, this);
         flowLayout = findViewById(R.id.flow_layout);
 
-        ContextMenuConfig contextMenuConfig = CPDFApplyConfigUtil.getInstance().getContextMenuConfig();
-        if (contextMenuConfig != null){
-            try {
-                List<Double> padding = contextMenuConfig.padding;
-                if (padding != null&& padding.size() == 4){
-                    flowLayout.setPadding(CDimensUtils.dp2px(context,
-                            (int) padding.get(0).floatValue()),
-                            CDimensUtils.dp2px(context, (int) padding.get(1).floatValue()),
-                            CDimensUtils.dp2px(context, (int) padding.get(2).floatValue()),
-                            CDimensUtils.dp2px(context, (int) padding.get(3).floatValue()));
-                }
-                GradientDrawable background = (GradientDrawable) getBackground();
-                if (background != null){
-                    background.setColor(Color.parseColor(contextMenuConfig.backgroundColor));
-                }
-            }catch (Exception ignored){
+        // Without an owning view, fall back to the configuration applied most recently.
+        contextMenuConfig = CPDFApplyConfigUtil.getInstance().getContextMenuConfig();
+        applyMenuConfig(context);
+    }
+
+    /**
+     * Creates a menu styled with the configuration of the document view that owns {@code anchor}.
+     */
+    public ContextMenuMultipleLineView(View anchor) {
+        this(anchor.getContext());
+        contextMenuConfig = CPDFApplyConfigUtil.getInstance().getContextMenuConfig(anchor);
+        applyMenuConfig(getContext());
+    }
+
+    /**
+     * Applies the padding and background color of {@link #contextMenuConfig}, if any.
+     */
+    private void applyMenuConfig(Context context) {
+        if (contextMenuConfig == null) {
+            return;
+        }
+        try {
+            List<Double> padding = contextMenuConfig.padding;
+            if (padding != null && padding.size() == 4) {
+                flowLayout.setPadding(
+                    CDimensUtils.dp2px(context, (int) padding.get(0).floatValue()),
+                    CDimensUtils.dp2px(context, (int) padding.get(1).floatValue()),
+                    CDimensUtils.dp2px(context, (int) padding.get(2).floatValue()),
+                    CDimensUtils.dp2px(context, (int) padding.get(3).floatValue()));
             }
+            GradientDrawable background = (GradientDrawable) getBackground();
+            if (background != null) {
+                background.setColor(Color.parseColor(contextMenuConfig.backgroundColor));
+            }
+        } catch (Exception ignored) {
         }
     }
 
@@ -97,7 +117,6 @@ public class ContextMenuMultipleLineView extends LinearLayout {
     }
 
     public ContextMenuMultipleLineView addItem(ContextMenuConfig.ContextMenuActionItem item, @StringRes int normalTitleResId, OnClickListener clickListener){
-        ContextMenuConfig contextMenuConfig = CPDFApplyConfigUtil.getInstance().getContextMenuConfig();
         View view;
         if (item.showType == ContextMenuConfig.ContextMenuActionItem.ShowType.text) {
             view = LayoutInflater.from(getContext()).inflate(R.layout.tools_context_menu_item_layout, null);
@@ -137,7 +156,7 @@ public class ContextMenuMultipleLineView extends LinearLayout {
     }
 
     public void addSecondView() {
-        ContextMenuView view = new ContextMenuView(mContext);
+        ContextMenuView view = new ContextMenuView(mContext, contextMenuConfig);
         addView(view);
         secondView = view;
         secondView.setGravity(Gravity.CENTER);

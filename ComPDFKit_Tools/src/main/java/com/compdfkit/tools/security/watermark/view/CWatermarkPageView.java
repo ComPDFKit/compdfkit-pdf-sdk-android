@@ -172,6 +172,7 @@ public class CWatermarkPageView extends FrameLayout {
             });
             FragmentActivity fragmentActivity = CViewUtils.getFragmentActivity(getContext());
             if (fragmentActivity != null) {
+                CViewUtils.bindToolsTheme(editDialog, getContext());
                 editDialog.show(fragmentActivity.getSupportFragmentManager(), "editDialog");
             }
         });

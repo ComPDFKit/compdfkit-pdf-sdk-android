@@ -23,6 +23,8 @@ import com.compdfkit.core.annotation.CPDFHighlightAnnotation;
 import com.compdfkit.core.annotation.CPDFInkAnnotation;
 import com.compdfkit.core.annotation.CPDFLineAnnotation;
 import com.compdfkit.core.annotation.CPDFLinkAnnotation;
+import com.compdfkit.core.annotation.CPDFPolygonAnnotation;
+import com.compdfkit.core.annotation.CPDFPolylineAnnotation;
 import com.compdfkit.core.annotation.CPDFSoundAnnotation;
 import com.compdfkit.core.annotation.CPDFSquareAnnotation;
 import com.compdfkit.core.annotation.CPDFStampAnnotation;
@@ -101,6 +103,18 @@ public class AnnotationTest extends PDFSamples {
         //Samples 9 : add stamp annotation
         addStamp(document);
 
+        //------------------------------------------
+        //Samples 10 : add polygon annotation
+        addPolygonShape(document);
+
+        //------------------------------------------
+        //Samples 11 : add polyline annotation
+        addPolylineShape(document);
+
+        //------------------------------------------
+        //Samples 12 : add callout freetext annotation
+        addCalloutFreeText(document);
+
         File file = new File(outputDir(), "AnnotationTest/CreateAnnotationTest.pdf");
         saveSamplePDF(document, file, true);
         outputListener.println("Done.");
@@ -108,11 +122,15 @@ public class AnnotationTest extends PDFSamples {
         printDividingLine();
 
         //------------------------------------------
-        //Samples 10 : print annotation list info
+        //Samples 13 : reopen and verify polygon, polyline and callout
+        verifyPolygonAndCallout();
+
+        //------------------------------------------
+        //Samples 14 : print annotation list info
         printAnnotationList();
 
         //------------------------------------------
-        //Samples 11 : delete annotation
+        //Samples 15 : delete annotation
         deleteAnnotation();
 
         printFooter();
@@ -509,13 +527,160 @@ public class AnnotationTest extends PDFSamples {
         }
     }
 
+    /**
+     * Samples 10 : add polygon annotation
+     * Vertices are given in the same top-left coordinate space as the other samples and converted
+     * to PDF page coordinates before they are written.
+     *
+     * @param document
+     */
+    private void addPolygonShape(CPDFDocument document) {
+        CPDFPage page3 = document.pageAtIndex(2);
+        CPDFPolygonAnnotation polygonAnnotation = (CPDFPolygonAnnotation) page3.addAnnot(CPDFAnnotation.Type.POLYGON);
+        PointF[] vertices = convertPoints(page3, POLYGON_POINTS);
+        polygonAnnotation.setVertices(vertices);
+        polygonAnnotation.setRect(getBoundingRect(vertices, 10F));
+        polygonAnnotation.setBorderColor(Color.parseColor("#3863F1"));
+        polygonAnnotation.setBorderAlpha(255);
+        CPDFBorderStyle borderStyle = new CPDFBorderStyle(CPDFBorderStyle.Style.Border_Solid, 3, new float[]{8.0F, 0F});
+        polygonAnnotation.setBorderStyle(borderStyle);
+        polygonAnnotation.setBorderWidth(3F);
+        polygonAnnotation.setFillColor(Color.parseColor("#31BC98"));
+        // 50% fill opacity
+        polygonAnnotation.setFillAlpha(127);
+        polygonAnnotation.updateAp();
+        outputListener.println("Added a polygon with " + vertices.length + " vertices on page 3.");
+    }
+
+    /**
+     * Samples 11 : add polyline annotation
+     *
+     * @param document
+     */
+    private void addPolylineShape(CPDFDocument document) {
+        CPDFPage page3 = document.pageAtIndex(2);
+        CPDFPolylineAnnotation polylineAnnotation = (CPDFPolylineAnnotation) page3.addAnnot(CPDFAnnotation.Type.POLYLINE);
+        PointF[] vertices = convertPoints(page3, POLYLINE_POINTS);
+        polylineAnnotation.setVertices(vertices);
+        polylineAnnotation.setRect(getBoundingRect(vertices, 10F));
+        polylineAnnotation.setBorderColor(Color.RED);
+        polylineAnnotation.setBorderAlpha(255);
+        polylineAnnotation.setBorderWidth(3F);
+        polylineAnnotation.updateAp();
+        outputListener.println("Added a polyline with " + vertices.length + " vertices on page 3.");
+    }
+
+    /**
+     * Samples 12 : add callout freetext annotation
+     * A callout is a FreeText annotation whose intent is FreeTextCallout. The leader line has
+     * two or three points (start, optional knee, end); the annotation rect must contain both the
+     * text box and the leader line, and the RD insets describe where the text box sits in it.
+     *
+     * @param document
+     */
+    private void addCalloutFreeText(CPDFDocument document) {
+        CPDFPage page3 = document.pageAtIndex(2);
+        CPDFFreetextAnnotation callout = (CPDFFreetextAnnotation) page3.addAnnot(CPDFAnnotation.Type.FREETEXT);
+        // Text box (380, 420) - (540, 480); leader line from (330, 560) to the left edge of the box.
+        RectF textBox = new RectF(380, 420, 540, 480);
+        RectF annotRect = new RectF(320, 410, 550, 570);
+        callout.setContentAndRect("ComPDFKit callout", getConvertRect(page3, annotRect));
+        callout.setFreetextDa(new CPDFTextAttribute(CPDFTextAttribute.FontNameHelper.obtainFontName(
+                CPDFTextAttribute.FontNameHelper.FontType.Helvetica, false, false), 12, Color.BLACK));
+        callout.setFreetextAlignment(CPDFFreetextAnnotation.Alignment.ALIGNMENT_LEFT);
+        callout.setFreetextIntention(CPDFFreetextAnnotation.Intention.FREE_TEXT_CALLOUT);
+        callout.setFreetextCallout(convertPoints(page3, CALLOUT_POINTS));
+        callout.setFreetextLineEnding(CPDFLineAnnotation.LineType.LINETYPE_ARROW);
+        // RD insets: distance from each side of the annotation rect to the text box
+        callout.setFreetextRectDiff(new RectF(textBox.left - annotRect.left, textBox.top - annotRect.top,
+                annotRect.right - textBox.right, annotRect.bottom - textBox.bottom));
+        callout.updateAp();
+        outputListener.println("Added a callout freetext with " + CALLOUT_POINTS.length + " leader points on page 3.");
+    }
+
+    /**
+     * Samples 13 : reopen the saved document and verify polygon, polyline and callout
+     */
+    private void verifyPolygonAndCallout() {
+        File sampleFile = new File(outputDir(), "AnnotationTest/CreateAnnotationTest.pdf");
+        CPDFDocument document = new CPDFDocument(context);
+        document.open(sampleFile.getAbsolutePath());
+        CPDFPolygonAnnotation polygon = null;
+        CPDFPolylineAnnotation polyline = null;
+        CPDFFreetextAnnotation callout = null;
+        for (int i = 0; i < document.getPageCount(); i++) {
+            List<CPDFAnnotation> annotations = document.pageAtIndex(i).getAnnotations();
+            if (annotations == null) {
+                continue;
+            }
+            for (CPDFAnnotation annotation : annotations) {
+                if (polygon == null && annotation instanceof CPDFPolygonAnnotation) {
+                    polygon = (CPDFPolygonAnnotation) annotation;
+                } else if (polyline == null && annotation instanceof CPDFPolylineAnnotation) {
+                    polyline = (CPDFPolylineAnnotation) annotation;
+                } else if (callout == null && annotation instanceof CPDFFreetextAnnotation
+                        && ((CPDFFreetextAnnotation) annotation).getFreetextIntention()
+                        == CPDFFreetextAnnotation.Intention.FREE_TEXT_CALLOUT) {
+                    callout = (CPDFFreetextAnnotation) annotation;
+                }
+            }
+        }
+        printCheck("POLYGON listed by getAnnotations(), vertices = " + POLYGON_POINTS.length,
+                polygon != null && polygon.getVertices() != null && polygon.getVertices().length == POLYGON_POINTS.length);
+        printCheck("POLYLINE listed by getAnnotations(), vertices = " + POLYLINE_POINTS.length,
+                polyline != null && polyline.getVertices() != null && polyline.getVertices().length == POLYLINE_POINTS.length);
+        PointF[] leader = callout == null ? null : callout.getFreetextCallout();
+        printCheck("Callout freetext read back with " + CALLOUT_POINTS.length + " leader points",
+                leader != null && leader.length == CALLOUT_POINTS.length);
+        document.close();
+        printDividingLine();
+    }
+
+    private void printCheck(String name, boolean passed) {
+        outputListener.println((passed ? "PASS: " : "FAIL: ") + name);
+    }
+
+    private static final PointF[] POLYGON_POINTS = {
+            new PointF(400, 50), new PointF(500, 70), new PointF(530, 150),
+            new PointF(450, 200), new PointF(370, 150)};
+
+    private static final PointF[] POLYLINE_POINTS = {
+            new PointF(360, 320), new PointF(420, 390), new PointF(480, 310), new PointF(540, 380)};
+
+    // start (arrow tip), knee, end (on the left edge of the text box)
+    private static final PointF[] CALLOUT_POINTS = {
+            new PointF(330, 560), new PointF(330, 450), new PointF(380, 450)};
+
+    private PointF[] convertPoints(CPDFPage page, PointF[] points) {
+        RectF size = page.getSize();
+        PointF[] converted = new PointF[points.length];
+        for (int i = 0; i < points.length; i++) {
+            converted[i] = page.convertPointToPage(false, size.width(), size.height(), points[i]);
+        }
+        return converted;
+    }
+
+    /**
+     * Bounding rect of PDF page points (origin bottom-left, so top is greater than bottom).
+     */
+    private RectF getBoundingRect(PointF[] points, float padding) {
+        float left = points[0].x, right = points[0].x, bottom = points[0].y, top = points[0].y;
+        for (PointF point : points) {
+            left = Math.min(left, point.x);
+            right = Math.max(right, point.x);
+            bottom = Math.min(bottom, point.y);
+            top = Math.max(top, point.y);
+        }
+        return new RectF(left - padding, top + padding, right + padding, bottom - padding);
+    }
+
     private RectF getConvertRect(CPDFPage page, RectF rectF) {
         RectF size = page.getSize();
         return page.convertRectToPage(false, size.width(), size.height(), rectF);
     }
 
     /**
-     * Samples 10 : print annotation list info
+     * Samples 14 : print annotation list info
      */
     private void printAnnotationList() {
         printDividingLine();
@@ -539,7 +704,7 @@ public class AnnotationTest extends PDFSamples {
     }
 
     /**
-     * Samples 11 : delete annotation
+     * Samples 15 : delete annotation
      */
     private void deleteAnnotation() {
         File sampleFile = new File(outputDir(), "AnnotationTest/CreateAnnotationTest.pdf");

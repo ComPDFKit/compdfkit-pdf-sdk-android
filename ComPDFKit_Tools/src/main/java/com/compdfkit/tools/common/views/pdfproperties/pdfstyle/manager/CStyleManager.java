@@ -29,6 +29,7 @@ import com.compdfkit.tools.common.views.pdfproperties.pdfstyle.manager.provider.
 import com.compdfkit.tools.common.views.pdfproperties.pdfstyle.manager.provider.CSelectedFormStyleProvider;
 import com.compdfkit.tools.common.views.pdfproperties.pdfstyle.manager.provider.CStyleProvider;
 import com.compdfkit.tools.common.views.pdfview.CPDFViewCtrl;
+import com.compdfkit.tools.common.utils.viewutils.CViewUtils;
 import com.compdfkit.ui.edit.CPDFEditSelections;
 import com.compdfkit.ui.proxy.CPDFBaseAnnotImpl;
 import com.compdfkit.ui.reader.CPDFPageView;
@@ -98,6 +99,8 @@ public class CStyleManager implements CAnnotStyle.OnAnnotStyleChangeListener {
     }
 
     public void setDialogHeightCallback(CStyleDialogFragment styleDialogFragment, CPDFReaderView readerView) {
+        CViewUtils.bindToolsTheme(styleDialogFragment, readerView);
+        styleDialogFragment.setEventSource(readerView);
         styleDialogFragment.setDialogHeightCallback((layoutHeight, isFirst) -> {
             if (isFirst) {
                 if (readerView.isContinueMode() && readerView.isVerticalMode()) {

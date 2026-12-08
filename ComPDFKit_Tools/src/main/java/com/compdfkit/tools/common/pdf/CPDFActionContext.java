@@ -22,6 +22,9 @@ public final class CPDFActionContext {
     private final Set<CPDFWidget.WidgetType> widgets = new HashSet<>();
     private CPDFCustomEventCallback callback;
     private boolean scopedCallback;
+    // Reader this context is bound to; identifies the document view when falling back to
+    // the custom event helper.
+    private java.lang.ref.WeakReference<ReaderView> reader;
 
     public static CPDFActionContext get(ReaderView reader) {
         return reader == null ? null : (CPDFActionContext) reader.getTag(R.id.tools_action_context);
@@ -33,6 +36,7 @@ public final class CPDFActionContext {
             context = new CPDFActionContext();
             reader.setTag(R.id.tools_action_context, context);
         }
+        context.reader = new java.lang.ref.WeakReference<>(reader);
         context.annotations.clear();
         context.widgets.clear();
         context.allAnnotations = false;
@@ -82,7 +86,8 @@ public final class CPDFActionContext {
             CPDFCustomEventCallback receiver = callback;
             if (receiver != null) receiver.click(event);
         } else {
-            CPDFCustomEventCallbackHelper.getInstance().notifyClick("", event);
+            ReaderView source = reader != null ? reader.get() : null;
+            CPDFCustomEventCallbackHelper.getInstance().notifyClick(source, "", event);
         }
         return true;
     }

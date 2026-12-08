@@ -14,6 +14,7 @@ import androidx.fragment.app.FragmentActivity;
 import com.compdfkit.core.annotation.form.CPDFSignatureWidget;
 import com.compdfkit.core.signature.CPDFSignature;
 import com.compdfkit.tools.common.pdf.CPDFApplyConfigUtil;
+import com.compdfkit.tools.common.pdf.CPDFInstanceContext;
 import com.compdfkit.tools.common.pdf.config.CPDFConfiguration;
 import com.compdfkit.tools.common.pdf.config.GlobalConfig;
 import com.compdfkit.tools.common.utils.threadpools.CThreadPoolUtils;
@@ -47,7 +48,7 @@ public class SignatureWidgetImpl extends CPDFSignatureWidgetImpl {
         FragmentActivity fragmentActivity = CViewUtils.getFragmentActivity(readerView.getContext());
         if (!cpdfSignatureWidget.isSigned()) {
 
-            CPDFConfiguration configuration = CPDFApplyConfigUtil.getInstance().getConfiguration();
+            CPDFConfiguration configuration = CPDFInstanceContext.configOf(readerView);
             if (configuration == null){
                 CSignaturesUtils.manualSelectSignature(this,readerView, pageView);
             }else {
@@ -97,6 +98,7 @@ public class SignatureWidgetImpl extends CPDFSignatureWidgetImpl {
         signInfoDialog.setPDFSignature(signature);
         FragmentActivity fragmentActivity = CViewUtils.getFragmentActivity(readerView.getContext());
         if (fragmentActivity != null) {
+            CViewUtils.bindToolsTheme(signInfoDialog, readerView.getContext());
             signInfoDialog.show(fragmentActivity.getSupportFragmentManager(), "signInfoDialog");
         }
     }

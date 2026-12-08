@@ -35,6 +35,7 @@ public class CustomComboBoxWidgetImpl extends CPDFComboboxWidgetImpl {
         });
         FragmentActivity fragmentActivity = CViewUtils.getFragmentActivity(readerView.getContext());
         if (fragmentActivity != null) {
+            CViewUtils.bindToolsTheme(selectDialogFragment, readerView.getContext());
             selectDialogFragment.show(fragmentActivity.getSupportFragmentManager(),
                 "optionDialogFragment");
         }

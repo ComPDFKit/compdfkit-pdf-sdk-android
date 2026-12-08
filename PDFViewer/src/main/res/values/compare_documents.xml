@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Gap between pages in the compare result view, so old / new pairs read as separate pages. -->
+    <dimen name="compare_page_spacing">12dp</dimen>
+</resources>

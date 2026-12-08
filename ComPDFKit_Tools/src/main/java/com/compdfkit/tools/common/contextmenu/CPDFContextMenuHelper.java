@@ -356,6 +356,7 @@ public class CPDFContextMenuHelper extends CPDFContextMenuShowHelper {
             ownerPwdDialog.dismiss();
         });
         if (getFragmentManager() != null) {
+            CViewUtils.bindToolsTheme(ownerPwdDialog, readerView);
             ownerPwdDialog.show(getFragmentManager(), "ownerPasswordDialog");
         }
     }

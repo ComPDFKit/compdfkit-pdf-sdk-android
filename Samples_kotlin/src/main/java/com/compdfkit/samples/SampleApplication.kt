@@ -13,6 +13,7 @@ import android.util.Log
 import com.compdfkit.core.document.CPDFSdk
 import com.compdfkit.samples.samples.AnnotationImportExportTest
 import com.compdfkit.samples.samples.AnnotationReplyTest
+import com.compdfkit.samples.samples.AnnotationApiSample
 import com.compdfkit.samples.samples.AnnotationTest
 import com.compdfkit.samples.samples.BackgroundTest
 import com.compdfkit.samples.samples.BatesTest
@@ -22,10 +23,13 @@ import com.compdfkit.samples.samples.ContentEditorTest
 import com.compdfkit.samples.samples.DigitalSignaturesTest
 import com.compdfkit.samples.samples.DocumentInfoTest
 import com.compdfkit.samples.samples.EncryptTest
+import com.compdfkit.samples.samples.ExternalSignatureWorkflowTest
 import com.compdfkit.samples.samples.FlattenTest
+import com.compdfkit.samples.samples.FormFieldsAdvancedTest
 import com.compdfkit.samples.samples.HeaderFooterTest
 import com.compdfkit.samples.samples.ImageExtractTest
 import com.compdfkit.samples.samples.InteractiveFormsTest
+import com.compdfkit.samples.samples.MeasureTest
 import com.compdfkit.samples.samples.OutlineTest
 import com.compdfkit.samples.samples.PDFATest
 import com.compdfkit.samples.samples.PDFPageTest
@@ -51,14 +55,19 @@ class SampleApplication : Application() {
         }
         samplesList.clear()
         samplesList.add(DigitalSignaturesTest())
+        samplesList.add(ExternalSignatureWorkflowTest())
         samplesList.add(BookmarkTest())
         samplesList.add(OutlineTest())
         samplesList.add(PDFToImageTest())
         samplesList.add(TextSearchTest())
         samplesList.add(AnnotationTest())
+        samplesList.add(AnnotationApiSample(AnnotationApiSample.Scenario.SHARING))
+        samplesList.add(AnnotationApiSample(AnnotationApiSample.Scenario.DATA_AND_FLAGS))
         samplesList.add(AnnotationImportExportTest())
         samplesList.add(AnnotationReplyTest())
+        samplesList.add(MeasureTest())
         samplesList.add(InteractiveFormsTest())
+        samplesList.add(FormFieldsAdvancedTest())
         samplesList.add(PDFPageTest())
         samplesList.add(ImageExtractTest())
         samplesList.add(TextExtractTest())

@@ -25,27 +25,27 @@ public class CProItemTouchHelper extends CDefaultItemTouchHelper {
     }
 
     /**
-     * @param ：[canDrag]
+     * @param : [canDrag]
      * @return : void
-     * @description ：
+     * @description :
      */
     public void setDragEnable(boolean canDrag) {
         itemTouchHelpCallback.setDragEnable(canDrag);
     }
 
     /**
-     * @param ：[canSwap]
+     * @param : [canSwap]
      * @return : void
-     * @description ：
+     * @description :
      */
     public void setSwapEnable(boolean canSwap) {
         itemTouchHelpCallback.setSwapEnable(canSwap);
     }
 
     /**
-     * @param ：[canSwipe]
+     * @param : [canSwipe]
      * @return : void
-     * @description ：
+     * @description :
      */
     public void setSwipeEnable(boolean canSwipe) {
         itemTouchHelpCallback.setSwipeEnable(canSwipe);

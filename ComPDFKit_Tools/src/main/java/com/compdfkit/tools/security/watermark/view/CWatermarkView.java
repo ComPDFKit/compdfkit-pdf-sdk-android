@@ -611,7 +611,7 @@ public class CWatermarkView extends View {
 
     /**
      * Set the position of the control icon. The set values can only be
-     * LEFT_TOP ，RIGHT_TOP， RIGHT_BOTTOM，LEFT_BOTTOM
+     * LEFT_TOP, RIGHT_TOP, RIGHT_BOTTOM, LEFT_BOTTOM
      *
      * @param location controlLocation
      */
@@ -747,11 +747,11 @@ public class CWatermarkView extends View {
                     float drawWidth = textWidth * mScale;
                     float drawHeight = textHeight * mScale;
 
-                    //1、Set the starting point for drawing text (the offset of the actual position)
+                    //1. Set the starting point for drawing text (the offset of the actual position)
                     canvas.translate((offsetX + mControlDrawableWidth / 2F), (offsetY + mControlDrawableHeight / 2F));
-                    //2、Rotate around the center of the text
+                    //2. Rotate around the center of the text
                     canvas.rotate(mDegree % 360, drawWidth / 2, drawHeight / 2);
-                    //3、Set zoom ratio
+                    //3. Set zoom ratio
                     canvas.scale(mScale, mScale);
                     canvas.drawText(txtContent, 0f, baseLineY, txtPaint);
                     canvas.restore();
@@ -1100,8 +1100,8 @@ public class CWatermarkView extends View {
     }
 
     /**
-     * @methodName： created by liujiyuan on 2021/3/29 6:13.
-     * @description：Calculate the distance from the initial watermark image boundary point to the image center
+     * @methodName: created by liujiyuan on 2021/3/29 6:13.
+     * @description: Calculate the distance from the initial watermark image boundary point to the image center
      */
     private void calculateDrawToCenterDistance() {
         float halfDrawWidth = 0;

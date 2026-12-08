@@ -12,6 +12,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 
 import com.compdfkit.tools.R;
+import com.compdfkit.tools.common.pdf.CPDFInstanceContext;
 import com.compdfkit.tools.common.contextmenu.CPDFContextMenuHelper;
 import com.compdfkit.tools.common.contextmenu.interfaces.ContextMenuSearchReplaceProvider;
 import com.compdfkit.tools.common.contextmenu.provider.ContextMenuView;
@@ -31,8 +32,8 @@ public class CSearchReplaceContextMenuView implements ContextMenuSearchReplacePr
 
     @Override
     public View createSearchReplaceContentView(CPDFPageView cpdfPageView, LayoutInflater layoutInflater, CPDFContextMenuHelper helper) {
-        ContextMenuView menuView = new ContextMenuView(cpdfPageView.getContext());
-        Map<String, List<ContextMenuConfig.ContextMenuActionItem>> contentEditorModeConfig = CPDFApplyConfigUtil.getInstance().getContentEditorModeContextMenuConfig();
+        ContextMenuView menuView = new ContextMenuView(cpdfPageView);
+        Map<String, List<ContextMenuConfig.ContextMenuActionItem>> contentEditorModeConfig = CPDFApplyConfigUtil.getInstance().getContentEditorModeContextMenuConfig(helper.getReaderView());
         List<ContextMenuConfig.ContextMenuActionItem> searchReplace = contentEditorModeConfig.get("searchReplace");
 
         if (searchReplace == null) {
@@ -45,7 +46,11 @@ public class CSearchReplaceContextMenuView implements ContextMenuSearchReplacePr
                     menuView.addItem(contextMenuActionItem, R.string.tools_replace, v -> {
                         CPDFReaderView readerView = helper.getReaderView();
                         CPDFEditTextSearchReplace editTextSearchReplace = readerView.getEditTextSearchReplace();
-                        editTextSearchReplace.replace(CPDFSearchReplaceDatas.getInstance().getKeywords());
+                        CPDFInstanceContext instanceContext = CPDFInstanceContext.get(readerView);
+                        String replaceText = instanceContext != null
+                                ? instanceContext.getSearchReplaceText()
+                                : CPDFSearchReplaceDatas.getInstance().getKeywords();
+                        editTextSearchReplace.replace(replaceText);
                         helper.dismissContextMenu();
                         readerView.invalidateChildrenAp();
                     });

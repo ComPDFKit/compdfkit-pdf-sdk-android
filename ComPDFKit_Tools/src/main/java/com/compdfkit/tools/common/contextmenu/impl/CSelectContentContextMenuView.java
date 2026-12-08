@@ -33,9 +33,9 @@ public class CSelectContentContextMenuView implements ContextMenuSelectContentPr
     @Override
     public View createSelectTextContentView(CPDFContextMenuHelper helper, CPDFPageView pageView) {
 
-        ContextMenuView menuView = new ContextMenuView(helper.getReaderView().getContext());
+        ContextMenuView menuView = new ContextMenuView(helper.getReaderView());
 
-        Map<String, List<ContextMenuConfig.ContextMenuActionItem>> viewModeConfig = CPDFApplyConfigUtil.getInstance().getAnnotationModeContextMenuConfig();
+        Map<String, List<ContextMenuConfig.ContextMenuActionItem>> viewModeConfig = CPDFApplyConfigUtil.getInstance().getAnnotationModeContextMenuConfig(helper.getReaderView());
         List<ContextMenuConfig.ContextMenuActionItem> textSelect = viewModeConfig.get("textSelect");
 
         if (textSelect == null) {
@@ -85,7 +85,7 @@ public class CSelectContentContextMenuView implements ContextMenuSelectContentPr
                         extraMap.put(CPDFCustomEventField.TEXT, CPDFAnnotationManager.getSelectionText(helper.getReaderView(), pageView));
                         extraMap.put(CPDFCustomEventField.RECT, CPDFAnnotationManager.getSelectionRect(helper.getReaderView(), pageView));
                         extraMap.put(CPDFCustomEventField.PAGE_INDEX, pageView.getPageNum());
-                        CPDFCustomEventCallbackHelper.getInstance().notifyClick(contextMenuActionItem.identifier, extraMap);
+                        CPDFCustomEventCallbackHelper.getInstance().notifyClick(helper.getReaderView(), contextMenuActionItem.identifier, extraMap);
                         pageView.getSelectionHelper().cancelSelections();
                         helper.dismissContextMenu();
                     });

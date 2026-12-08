@@ -31,6 +31,7 @@ import com.compdfkit.core.document.CPDFDocument;
 import com.compdfkit.tools.R;
 import com.compdfkit.tools.common.basic.fragment.CBasicBottomSheetDialogFragment;
 import com.compdfkit.tools.common.pdf.CPDFApplyConfigUtil;
+import com.compdfkit.tools.common.pdf.CPDFInstanceContext;
 import com.compdfkit.tools.common.pdf.config.CPDFConfiguration;
 import com.compdfkit.tools.common.pdf.config.CPDFThumbnailConfig;
 import com.compdfkit.tools.common.utils.CFileUtils;
@@ -190,7 +191,7 @@ public class CPDFPageEditDialogFragment extends CBasicBottomSheetDialogFragment 
         toolBar = rootView.findViewById(R.id.tool_bar);
         editToolBar = rootView.findViewById(R.id.tool_page_edit_bar);
         try {
-            CPDFConfiguration configuration = CPDFApplyConfigUtil.getInstance().getConfiguration();
+            CPDFConfiguration configuration = CPDFInstanceContext.configOf(pdfView);
             if (configuration != null){
                 CPDFThumbnailConfig thumbnailConfig = configuration.globalConfig.thumbnail;
                 if (!TextUtils.isEmpty(thumbnailConfig.backgroundColor)){

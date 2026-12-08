@@ -19,6 +19,7 @@ import com.compdfkit.core.document.CPDFDocument;
 import com.compdfkit.core.document.action.CPDFGoToAction;
 import com.compdfkit.core.document.action.CPDFUriAction;
 import com.compdfkit.tools.common.pdf.CPDFApplyConfigUtil;
+import com.compdfkit.tools.common.pdf.CPDFInstanceContext;
 import com.compdfkit.tools.common.pdf.CPDFDocumentFragment;
 import com.compdfkit.tools.common.pdf.config.CPDFConfiguration;
 import com.compdfkit.tools.common.utils.viewutils.CViewUtils;
@@ -35,7 +36,7 @@ public class CLinkAnnotAttachHelper extends CPDFLinkAnnotAttachHelper {
         if (cpdfLinkAnnotation == null || !cpdfLinkAnnotation.isValid()) {
             return;
         }
-        CPDFConfiguration configuration = CPDFApplyConfigUtil.getInstance().getConfiguration();
+        CPDFConfiguration configuration = CPDFInstanceContext.configOf(readerView);
         if (configuration != null && !configuration.annotationsConfig.autoShowLinkDialog){
             CPDFDocumentFragment documentFragment = getDocumentFragment();
             if (documentFragment != null){
@@ -91,17 +92,13 @@ public class CLinkAnnotAttachHelper extends CPDFLinkAnnotAttachHelper {
         });
         FragmentActivity fragmentActivity = CViewUtils.getFragmentActivity(readerView.getContext());
         if (fragmentActivity != null) {
+            CViewUtils.bindToolsTheme(linkStyleDialogFragment, readerView.getContext());
             linkStyleDialogFragment.show(fragmentActivity.getSupportFragmentManager(), "linkDialog");
         }
     }
 
-    private CPDFDocumentFragment getDocumentFragment(){
-        FragmentActivity fragmentActivity = CViewUtils.getFragmentActivity(readerView.getContext());
-        Fragment fragment = fragmentActivity.getSupportFragmentManager().findFragmentByTag("documentFragment");
-        if (fragment != null && fragment instanceof CPDFDocumentFragment){
-            return (CPDFDocumentFragment) fragment;
-        }
-        return null;
+    private CPDFDocumentFragment getDocumentFragment() {
+        return CPDFInstanceContext.fragmentOf(readerView);
     }
 
 }

@@ -16,6 +16,7 @@ android {
 
     }
 
+
     buildTypes {
         release {
             debuggable false
@@ -60,6 +61,6 @@ dependencies {
     api project(path: ':ComPDFKit_Tools')
 
     // or
-    // implementation ('com.compdf:compdfkit-tools:3.2.1')
+    // implementation ('com.compdf:compdfkit-tools:3.3.0')
 }
 configurations.all { resolutionStrategy.cacheChangingModulesFor 0, 'seconds' }

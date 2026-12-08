@@ -8,7 +8,12 @@
  */
 package com.compdfkit.tools.common.utils.customevent;
 
+import android.view.View;
+
+import androidx.annotation.Nullable;
+
 import com.compdfkit.tools.common.interfaces.CPDFCustomEventCallback;
+import com.compdfkit.tools.common.pdf.CPDFInstanceContext;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -34,9 +39,11 @@ public class CPDFCustomEventCallbackHelper {
     }
 
     public void notifyClick(String identifier, java.util.Map<String, Object> extraMap) {
-        extraMap.put(CPDFCustomEventField.IDENTIFIER, identifier);
+        // Defensive copy to avoid NPE / UnsupportedOperationException on null or immutable maps without mutating caller input.
+        java.util.Map<String, Object> payload = extraMap == null ? new HashMap<>() : new HashMap<>(extraMap);
+        payload.put(CPDFCustomEventField.IDENTIFIER, identifier);
         for (CPDFCustomEventCallback callback : new ArrayList<>(callbacks)) {
-            callback.click(extraMap);
+            callback.click(payload);
         }
     }
 
@@ -47,6 +54,24 @@ public class CPDFCustomEventCallbackHelper {
         for (CPDFCustomEventCallback callback : new ArrayList<>(callbacks)) {
             callback.click(extraMap);
         }
+    }
+
+    /**
+     * Notifies the receiver of the document view that owns {@code source}: its own callback when
+     * one was set with {@code CPDFViewCtrl#setCustomEventCallback}, otherwise the global callbacks.
+     */
+    public void notifyClick(@Nullable View source, String identifier, java.util.Map<String, Object> extraMap) {
+        CPDFInstanceContext context = CPDFInstanceContext.get(source);
+        if (context != null && context.hasScopedEventCallback()) {
+            CPDFCustomEventCallback callback = context.getEventCallback();
+            if (callback != null) {
+                java.util.Map<String, Object> payload = extraMap == null ? new HashMap<>() : new HashMap<>(extraMap);
+                payload.put(CPDFCustomEventField.IDENTIFIER, identifier);
+                callback.click(payload);
+            }
+            return;
+        }
+        notifyClick(identifier, extraMap);
     }
 
     public void addCustomEventCallback(CPDFCustomEventCallback callback) {

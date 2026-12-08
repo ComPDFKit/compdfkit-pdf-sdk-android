@@ -22,6 +22,7 @@ import com.compdfkit.tools.common.utils.customevent.CPDFCustomEventCallbackHelpe
 import com.compdfkit.tools.common.utils.annotation.CPDFAnnotationManager;
 import com.compdfkit.tools.common.utils.customevent.CPDFCustomEventField;
 import com.compdfkit.tools.common.utils.customevent.CPDFCustomEventType;
+import com.compdfkit.tools.common.utils.viewutils.CViewUtils;
 import com.compdfkit.tools.common.views.pdfproperties.pdfstyle.CAnnotStyle;
 import com.compdfkit.tools.common.views.pdfproperties.pdfstyle.CStyleDialogFragment;
 import com.compdfkit.tools.common.views.pdfproperties.pdfstyle.CStyleType;
@@ -40,9 +41,9 @@ public class CFreeTextContextMenuView implements ContextMenuFreeTextProvider {
     public View createFreeTextContentView(CPDFContextMenuHelper helper, CPDFPageView pageView, CPDFFreetextAnnotImpl freetextAnnotImpl, IContextMenuShowListener.ContextMenuType contextMenuType) {
         if (contextMenuType == IContextMenuShowListener.ContextMenuType.Edit) {
 
-            ContextMenuView menuView = new ContextMenuView(pageView.getContext());
+            ContextMenuView menuView = new ContextMenuView(pageView);
 
-            Map<String, List<ContextMenuConfig.ContextMenuActionItem>> annotationModeConfig = CPDFApplyConfigUtil.getInstance().getAnnotationModeContextMenuConfig();
+            Map<String, List<ContextMenuConfig.ContextMenuActionItem>> annotationModeConfig = CPDFApplyConfigUtil.getInstance().getAnnotationModeContextMenuConfig(helper.getReaderView());
             List<ContextMenuConfig.ContextMenuActionItem> freeTextContent = annotationModeConfig.get("freeTextContent");
 
             if (freeTextContent == null) {
@@ -59,6 +60,7 @@ public class CFreeTextContextMenuView implements ContextMenuFreeTextProvider {
                             styleManager.setAnnotStyleFragmentListener(styleDialogFragment);
                             styleManager.setDialogHeightCallback(styleDialogFragment, helper.getReaderView());
                             if (helper.getFragmentManager() != null) {
+                                CViewUtils.bindToolsTheme(styleDialogFragment, helper.getReaderView());
                                 styleDialogFragment.show(helper.getFragmentManager(), "styleEditDialog");
                             }
                             helper.dismissContextMenu();
@@ -94,7 +96,7 @@ public class CFreeTextContextMenuView implements ContextMenuFreeTextProvider {
                             extraMap.put(CPDFCustomEventField.CUSTOM_EVENT_TYPE,
                                 CPDFCustomEventType.CONTEXT_MENU_ITEM_TAPPED);
                             extraMap.put(CPDFCustomEventField.ANNOTATION, freetextAnnotImpl.onGetAnnotation());
-                            CPDFCustomEventCallbackHelper.getInstance().notifyClick(contextMenuActionItem.identifier, extraMap);
+                            CPDFCustomEventCallbackHelper.getInstance().notifyClick(helper.getReaderView(), contextMenuActionItem.identifier, extraMap);
                             helper.dismissContextMenu();
                         });
                         break;

@@ -56,8 +56,8 @@ dependencies {
     implementation "androidx.core:core-ktx:1.10.0"
     implementation "androidx.lifecycle:lifecycle-runtime-ktx:2.6.1"
 
-    api project(path:':ComPDFKit_Repo:compdfkit')
-    api project(path:':ComPDFKit_Repo:compdfkit-ui')
+    api "com.compdf:compdfkit:${rootProject.ext.sdk.COMPDFKIT_SDK_VERSION}"
+    api "com.compdf:compdfkit-ui:${rootProject.ext.sdk.COMPDFKIT_SDK_VERSION}"
     api 'com.github.bumptech.glide:glide:4.15.1'
     annotationProcessor 'com.github.bumptech.glide:compiler:4.15.1'
 

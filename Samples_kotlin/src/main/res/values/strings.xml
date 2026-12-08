@@ -80,4 +80,10 @@
     <string name="run">Run</string>
     <string name="open_files">Open Files</string>
     <string name="choose_a_file_to_open">Choose a file to open</string>
+    <string name="pdf_preview_back">Back to sample</string>
+    <string name="pdf_preview_page">Page %1$d of %2$d</string>
+    <string name="pdf_preview_open_failed">Cannot open this PDF. Go back and run the sample again.</string>
+    <string name="pdf_preview_password_title">Enter the PDF password</string>
+    <string name="pdf_preview_password_hint">Password</string>
+    <string name="pdf_preview_password_wrong">Incorrect password. Try again.</string>
 </resources>

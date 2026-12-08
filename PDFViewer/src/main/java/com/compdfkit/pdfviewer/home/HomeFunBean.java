@@ -50,7 +50,9 @@ public class HomeFunBean {
 
         Compress,
 
-        Measurement;
+        Measurement,
+
+        MultipleDocuments;
     }
 
     private boolean isHead;

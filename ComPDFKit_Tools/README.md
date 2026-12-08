@@ -20,8 +20,7 @@ dependencies {
 ## Usage
 
 For unified annotation/form action interception, legacy configuration migration,
-per-reader callbacks and the debug acceptance screen, see
-[Action interception](../docs/annotation-action-interception/README.md).
+and per-reader callbacks, see the sections below and `AnnotationActionConfigTest` / `AnnotationActionInstrumentedTest`.
 
 The ComPDFKit_Tools module provides two main components: [CPDFDocumentActivity](./src/main/java/com/compdfkit/tools/common/pdf/CPDFDocumentActivity.java) and [CPDFDocumentFragment.java](./src/main/java/com/compdfkit/tools/common/pdf/CPDFDocumentFragment.java). These components enable you to easily implement PDF functionalities.
 
@@ -29,12 +28,13 @@ The ComPDFKit_Tools module provides two main components: [CPDFDocumentActivity](
 
 Use CPDFDocumentActivity to display a PDF document:
 ```java
-CPDFConfiguration configuration = CPDFConfigurationUtils.normalConfig(fragment.getContext(), "tools_default_configuration.json");
+// Open with the built-in default configuration.
+CPDFDocumentActivity.startActivity(context, uri, password);
+CPDFDocumentActivity.startActivity(context, filePath, password);
 
-// Example 1:
+// Or pass a configuration: the built-in default, a modified copy, or your own JSON file.
+CPDFConfiguration configuration = CPDFConfigurationUtils.defaultConfig(context);
 CPDFDocumentActivity.startActivity(context, uri, password, configuration);
-
-// Example 2:
 CPDFDocumentActivity.startActivity(context, filePath, password, configuration);
 ```
 
@@ -42,20 +42,114 @@ CPDFDocumentActivity.startActivity(context, filePath, password, configuration);
 
 Use CPDFDocumentFragment to load a PDF document into a Fragment:
 ```java
-CPDFConfiguration configuration = CPDFConfigurationUtils.normalConfig(fragment.getContext(), "tools_default_configuration.json");
+// Open with the built-in default configuration.
+CPDFDocumentFragment documentFragment = CPDFDocumentFragment.newInstance(filePath, password);
+CPDFDocumentFragment documentFragment = CPDFDocumentFragment.newInstance(uri, password);
 
-// Example 1:
+// Or pass a configuration.
+CPDFConfiguration configuration = CPDFConfigurationUtils.defaultConfig(context);
 CPDFDocumentFragment documentFragment = CPDFDocumentFragment.newInstance(
   filePath,
   password,
   configuration);
 
-// Example 2:
 CPDFDocumentFragment documentFragment = CPDFDocumentFragment.newInstance(
   uri,
   password,
   configuration);
 ```
+
+### Configuration Parsing and Applying
+
+`CPDFConfigurationUtils.defaultConfig(context)` returns the configuration shipped inside
+`ComPDFKit_Tools` (`assets/tools_default_configuration.json`), so callers no longer need to know
+the file name. The name itself is available as
+`CPDFConfigurationUtils.DEFAULT_CONFIGURATION_ASSET`.
+
+- Every call parses the JSON again and returns an independent instance. A returned configuration
+  can be modified freely without affecting another call's result.
+- To customize only a few options, get the default configuration, change it, and pass it to
+  `CPDFDocumentFragment.newInstance(...)` or `CPDFDocumentActivity.startActivity(...)`:
+
+```java
+CPDFConfiguration configuration = CPDFConfigurationUtils.defaultConfig(context);
+configuration.readerViewConfig.themes = ReaderViewConfig.Themes.Dark;
+CPDFDocumentFragment.newInstance(filePath, password, configuration);
+```
+
+- `normalConfig(context, fileName)` is unchanged and remains the entry point for any other JSON
+  configuration asset.
+- The overloads without a configuration parameter — `newInstance(filePath, password)`,
+  `newInstance(uri, password)`, `startActivity(context, filePath, password)` and
+  `startActivity(context, uri, password)` — use the built-in default configuration. The same
+  fallback applies when the overloads that take a configuration receive `null`, or when a
+  fragment's arguments contain no configuration. Passing `null` selects the default
+  configuration; it does not disable configuration.
+
+**Overriding the built-in file.** Gradle merges the assets of the application module and its
+libraries into the APK, and a file from the application module wins over the same path in a
+library (project dependency or AAR). Placing `tools_default_configuration.json` in the
+application's `src/main/assets/` therefore replaces the file shipped in `ComPDFKit_Tools` for
+`defaultConfig(context)` and every other reader of that asset. This was verified by building
+`PDFViewer` with such a file and checking the packaged APK. Keep the JSON schema compatible with
+the bundled format, because `ComPDFKit_Tools` parses the file with the same parser.
+
+**Parsing and applying.** The public flow is unchanged: obtain a `CPDFConfiguration` with
+`CPDFConfigurationUtils.defaultConfig(...)`, `CPDFConfigurationUtils.normalConfig(...)` or
+`fromJson(...)` and pass it to
+`CPDFDocumentFragment.newInstance(path, password, configuration)`. Internally the work is split so
+each part can be read on its own:
+
+- `com.compdfkit.tools.common.pdf.config.json` parses the JSON document.
+  `CPDFConfigurationParser` is the only public class there; one package-private parser per section
+  (`modeConfig`, `toolbarConfig`, annotations, content editor, forms, creation, reader view,
+  `global`, context menus) fills its own part of the model. `CPDFConfigurationUtils.fromJson`
+  delegates to it, so parsing results — including `null` for an invalid document — are unchanged.
+- `com.compdfkit.tools.common.pdf.config.apply` applies a parsed configuration.
+  `CPDFConfigApplier.applyOnCreateView(...)` decides toolbar visibility before the document opens,
+  and `CPDFConfigApplier.applyOnDocumentReady(...)` applies reader view, annotation, content
+  editor, form, mode and UI style settings once it is open. `CPDFDocumentFragment` calls both;
+  a subclass that overrides `applyConfiguration()` must call through to it.
+- The `apply*` methods of `CPDFApplyConfigUtil` are deprecated forwarders kept for compatibility.
+  To read values of the configuration that is in effect, use `CPDFViewCtrl#getCPDFConfiguration()`
+  or `CPDFInstanceContext#configOf(View)`.
+
+### Multiple CPDFDocumentFragment instances
+
+Several `CPDFDocumentFragment` (or `CPDFViewCtrl`) instances can be shown in one Activity. Each
+one keeps its own configuration, theme and custom event receiver:
+
+- The configuration passed to `newInstance` is copied, so one object can be shared between
+  fragments without one fragment changing it for the other.
+- Context menus, dialogs and themes read the configuration of the document they belong to.
+- Route custom events (toolbar buttons, context menu items, style dialogs ...) of one fragment
+  to its own receiver. Once set, that fragment's events no longer reach
+  `CPDFCustomEventCallbackHelper`; passing `null` scopes them without a receiver.
+
+```java
+documentFragment.setInitListener(pdfView -> {
+    documentFragment.setCustomEventCallback(extraMap -> {
+        // Events of this fragment only
+    });
+});
+```
+
+- When two fragments are visible at the same time, decide which one handles the system back
+  press, and how leaving the document is handled:
+
+```java
+leftFragment.setBackPressedHandlingEnabled(true);
+rightFragment.setBackPressedHandlingEnabled(false);
+// Called instead of forwarding the back press to the Activity after saving / discarding.
+leftFragment.setOnExitRequestListener(() -> closeLeftPane());
+```
+
+Deprecated, kept for compatibility (they reflect the configuration or theme applied most
+recently by any document view): `CPDFApplyConfigUtil#getConfiguration()`,
+`CPDFApplyConfigUtil#getGlobalThemeId()`, the parameterless
+`CPDFApplyConfigUtil#get*ContextMenuConfig()` methods and `CPDFSearchReplaceDatas`. Use
+`CPDFViewCtrl#getCPDFConfiguration()`, `CPDFInstanceContext#configOf(View)` or the
+`get*ContextMenuConfig(View)` overloads instead.
 
 ### Custom Annotation Appearance
 
@@ -161,8 +255,7 @@ editDialog.setCompleteListener(pdfFile -> {
 editDialog.show(getSupportFragmentManager(), "addWatermarkDialog");
 
 private void openPDF(String path){
-  CPDFDocumentActivity.startActivity(this, path, "",
-                                     CPDFConfigurationUtils.normalConfig(this, "tools_default_configuration.json"));
+  CPDFDocumentActivity.startActivity(this, path, "");
 }
 ```
 
@@ -204,8 +297,7 @@ private void showEncryptionDialog(CPDFDocument document){
 }
 
 private void openPDF(String path){
-  CPDFDocumentActivity.startActivity(this, path, "",
-                                     CPDFConfigurationUtils.normalConfig(this, "tools_default_configuration.json"));
+  CPDFDocumentActivity.startActivity(this, path, "");
 }
 ```
 
@@ -236,10 +328,10 @@ can opt in by attaching a controller and selecting `LINE`, `WORD`, `PARAGRAPH`, 
 paragraph or word fallback.
 
 
-### 点击配置迁移补充
+### Click Configuration Migration Notes
 
-interceptNoteAction / interceptLinkAction 已弃用，请使用 interceptAllAnnotationActions / interceptAnnotationActions。
-任一新字段显式提供时，新配置优先（包括 false 和空列表）；只有两个新字段都未设置才迁移旧字段。
-解析缺省配置后、绑定前仍可设置旧字段；未设置的新字段保持 null，绑定时转换为有效默认值。
-绑定后修改配置需再次调用 setCPDFConfiguration，新接入使用新字段。
-[配置示例与自动化测试](../docs/annotation-action-interception/README.md)。
+`interceptNoteAction` / `interceptLinkAction` are deprecated; use `interceptAllAnnotationActions` / `interceptAnnotationActions` instead.
+When either new field is explicitly provided, the new configuration takes precedence (including `false` and empty lists); legacy fields are migrated only when neither new field is set.
+After parsing the default configuration and before binding, legacy fields can still be set; unset new fields remain `null` and are converted to effective defaults upon binding.
+If you modify the configuration after binding, call `setCPDFConfiguration` again; new integrations should use the new fields.
+For automated tests, see `AnnotationActionConfigTest` and `AnnotationActionInstrumentedTest`.

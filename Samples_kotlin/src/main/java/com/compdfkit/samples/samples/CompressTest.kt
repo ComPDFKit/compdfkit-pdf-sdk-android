@@ -9,6 +9,8 @@
 package com.compdfkit.samples.samples
 
 import com.compdfkit.core.common.CPDFDocumentException
+import com.compdfkit.core.document.CPDFCompressionOptions
+import com.compdfkit.core.document.CPDFCompressionResult
 import com.compdfkit.core.document.CPDFDocument
 import com.compdfkit.core.document.CPDFDocument.CPDFCompressAlgorithm
 import com.compdfkit.core.document.CPDFDocument.CPDFImageOptimizeOptions
@@ -16,6 +18,7 @@ import com.compdfkit.core.document.CPDFDocument.CPDFOptimizeOptions
 import com.compdfkit.core.document.CPDFDocument.CPDFOptimizeResult
 import com.compdfkit.core.document.CPDFDocument.OptimizeListener
 import com.compdfkit.core.document.CPDFDocument.PDFDocumentCompressLevel
+import com.compdfkit.core.document.CPDFDocumentCompressor
 import com.compdfkit.samples.PDFSamples
 import com.compdfkit.samples.R
 import com.compdfkit.samples.util.FileUtils
@@ -56,6 +59,7 @@ class CompressTest : PDFSamples() {
         compressWithImageAlgorithms()
         compressWithProgressAndCancel()
         compressWithLegacyLevels()
+        compressWithDocumentCompressor()
         printFooter()
     }
 
@@ -378,8 +382,84 @@ class CompressTest : PDFSamples() {
     }
 
     // ------------------------------------------------------------------
+    // Samples 6 : CPDFDocumentCompressor
+    // ------------------------------------------------------------------
+
+    /**
+     * Compresses a file with [CPDFDocumentCompressor.compress], the compression-only entry point
+     * added in 3.3.0.
+     *  - It works on file paths and opens its own native document, so no [CPDFDocument] has to
+     *    be open. Run it on a worker thread: it throws on the main thread.
+     *  - The output must be a new file; an existing output or the input path is rejected.
+     *  - The result is a typed [CPDFCompressionResult] instead of an exception.
+     */
+    private fun compressWithDocumentCompressor() {
+        outputListener?.println()
+        outputListener?.println("Samples 6 : Compress a file with CPDFDocumentCompressor")
+
+        val input = assetPath(IMAGE_DOCUMENT)
+        val output = File(outputDir(), "Compress/CompressTest_DocumentCompressor.pdf")
+        output.parentFile?.mkdirs()
+        if (output.exists()) {
+            output.delete()
+        }
+
+        val options = CPDFCompressionOptions().apply {
+            // Ordinary compression only. MRC targets scanned pages.
+            mrc.enabled = false
+            color.targetPpi = STANDARD_TARGET_PPI
+            color.upperPpi = STANDARD_UPPER_PPI
+            color.quality = STANDARD_QUALITY.toFloat()
+            gray.targetPpi = STANDARD_TARGET_PPI
+            gray.upperPpi = STANDARD_UPPER_PPI
+            gray.quality = STANDARD_QUALITY.toFloat()
+            packObjectStreams = true
+            flateUncompressedStreams = true
+            // Publish the source bytes instead when the result would not be smaller.
+            keepOriginalWhenLarger = true
+        }
+
+        val result = CPDFDocumentCompressor.compress(input, output.absolutePath, null, options)
+        outputListener?.println("Status : ${result.status}")
+        outputListener?.println("Input bytes : ${result.inputBytes}, output bytes : ${result.outputBytes}")
+        outputListener?.println("Pages processed : ${result.pagesProcessed}, kept original : ${result.keptOriginal}")
+        if (result.status != CPDFCompressionResult.Status.SUCCESS) {
+            outputListener?.println("FAIL : compression did not succeed, native open error ${result.nativeOpenError}")
+            printDividingLine()
+            return
+        }
+
+        val sourcePages = pageCount(input)
+        val outputPages = pageCount(output.absolutePath)
+        val smallerOrKept = result.outputBytes < result.inputBytes || result.keptOriginal
+        if (sourcePages > 0 && sourcePages == outputPages && smallerOrKept) {
+            outputListener?.println("PASS : reopened output has $outputPages page(s), same as the source")
+            addFileList(output.absolutePath)
+            printSizeCompare("CPDFDocumentCompressor", result.inputBytes, output)
+        } else {
+            outputListener?.println("FAIL : pages $sourcePages -> $outputPages, smaller or kept original : $smallerOrKept")
+        }
+        outputListener?.println(
+            "Known limitation: MRC compression (options.mrc) is not shown, " +
+                "it needs a scanned document that this sample does not ship."
+        )
+        printDividingLine()
+    }
+
+    // ------------------------------------------------------------------
     // Helpers
     // ------------------------------------------------------------------
+
+    /** Opens a file just to read its page count; returns -1 when it cannot be opened. */
+    private fun pageCount(path: String): Int {
+        val document = CPDFDocument(context())
+        document.open(path)
+        return try {
+            if (document.isValid) document.pageCount else -1
+        } finally {
+            document.close()
+        }
+    }
 
     /**
      * Runs [CPDFDocument.optimizeSaveAsCopy] and prints the size comparison. The document is

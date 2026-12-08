@@ -40,7 +40,7 @@ public abstract class CBasicBottomSheetDialogFragment extends BottomSheetDialogF
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         dismissCallbackDispatched = false;
-        int styleId = CViewUtils.getThemeStyle(getContext(), themeResId());
+        int styleId = CViewUtils.getThemeStyle(getContext(), themeResId(), CViewUtils.findToolsThemeId(this));
         if (styleId != 0){
             setStyle(STYLE_NORMAL, styleId);
         }
@@ -81,7 +81,7 @@ public abstract class CBasicBottomSheetDialogFragment extends BottomSheetDialogF
     protected abstract @LayoutRes int layoutId();
 
     protected int getStyle(){
-        return CViewUtils.getThemeStyle(getContext(), themeResId());
+        return CViewUtils.getThemeStyle(getContext(), themeResId(), CViewUtils.findToolsThemeId(this));
     }
 
     protected int themeResId(){

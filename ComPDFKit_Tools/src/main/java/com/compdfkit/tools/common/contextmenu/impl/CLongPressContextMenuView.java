@@ -25,6 +25,7 @@ import com.compdfkit.tools.common.utils.CStringUtils;
 import com.compdfkit.tools.common.utils.annotation.CPDFAnnotationManager;
 import com.compdfkit.tools.common.utils.customevent.CPDFCustomEventField;
 import com.compdfkit.tools.common.utils.customevent.CPDFCustomEventType;
+import com.compdfkit.tools.common.utils.viewutils.CViewUtils;
 import com.compdfkit.tools.common.views.pdfproperties.pdfstyle.CAnnotStyle;
 import com.compdfkit.tools.common.views.pdfproperties.pdfstyle.CStyleDialogFragment;
 import com.compdfkit.tools.common.views.pdfproperties.pdfstyle.CStyleType;
@@ -39,9 +40,9 @@ public class CLongPressContextMenuView implements ContextMenuLongPressProvider {
 
     @Override
     public View createLongPressContentView(CPDFContextMenuHelper helper, CPDFPageView pageView, PointF pointF) {
-        ContextMenuView menuView = new ContextMenuView(helper.getReaderView().getContext());
+        ContextMenuView menuView = new ContextMenuView(helper.getReaderView());
 
-        Map<String, List<ContextMenuConfig.ContextMenuActionItem>> formModeConfig = CPDFApplyConfigUtil.getInstance().getAnnotationModeContextMenuConfig();
+        Map<String, List<ContextMenuConfig.ContextMenuActionItem>> formModeConfig = CPDFApplyConfigUtil.getInstance().getAnnotationModeContextMenuConfig(helper.getReaderView());
         List<ContextMenuConfig.ContextMenuActionItem> longPressContent = formModeConfig.get("longPressContent");
 
         if (longPressContent == null) {
@@ -115,7 +116,7 @@ public class CLongPressContextMenuView implements ContextMenuLongPressProvider {
                         extraMap.put(CPDFCustomEventField.CUSTOM_EVENT_TYPE, CPDFCustomEventType.CONTEXT_MENU_ITEM_TAPPED);
                         extraMap.put(CPDFCustomEventField.POINT, helper.convertPagePoint(pageView, pointF));
                         extraMap.put(CPDFCustomEventField.PAGE_INDEX, pageView.getPageNum());
-                        CPDFCustomEventCallbackHelper.getInstance().notifyClick(contextMenuActionItem.identifier, extraMap);
+                        CPDFCustomEventCallbackHelper.getInstance().notifyClick(helper.getReaderView(), contextMenuActionItem.identifier, extraMap);
                         helper.dismissContextMenu();
                     });
                     break;
@@ -128,6 +129,7 @@ public class CLongPressContextMenuView implements ContextMenuLongPressProvider {
         CStyleManager styleManager = new CStyleManager(helper.getReaderView());
         CStyleDialogFragment styleDialogFragment = CStyleDialogFragment.newInstance(styleManager.getStyle(type));
         if (helper.getFragmentManager() != null) {
+            CViewUtils.bindToolsTheme(styleDialogFragment, helper.getReaderView());
             styleDialogFragment.show(helper.getFragmentManager(), "styleDialog");
         }
         return styleDialogFragment;

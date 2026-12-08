@@ -38,6 +38,7 @@ public class CPDFtextAnnotImpl extends CPDFTextAnnotImpl {
          });
          FragmentActivity fragmentActivity = CViewUtils.getFragmentActivity(readerView.getContext());
          if (fragmentActivity != null) {
+             CViewUtils.bindToolsTheme(editDialog, readerView.getContext());
              editDialog.show(fragmentActivity.getSupportFragmentManager(), "noteEditDialog");
          }
     }

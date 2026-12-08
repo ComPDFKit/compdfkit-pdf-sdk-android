@@ -263,10 +263,10 @@ public class CPDFPrintAdapter extends PrintDocumentAdapter {
     }
 
     /**
-     * @param ：[writtenPages] 。
-     * @return : android.print.PageRange[] 
-     * @methodName ：computeWrittenPageRanges created by luozhipeng on 2019-10-11 21:04.
-     * @description ：
+     * @param : [writtenPages]
+     * @return : android.print.PageRange[]
+     * @methodName : computeWrittenPageRanges created by luozhipeng on 2019-10-11 21:04.
+     * @description :
      */
     private PageRange[] computeWrittenPageRanges(SparseIntArray writtenPages) {
         final List<PageRange> pageRanges = new ArrayList<>();

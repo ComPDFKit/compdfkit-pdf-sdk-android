@@ -53,6 +53,7 @@ public class CustomSignatureWidgetImpl extends CPDFSignatureWidgetImpl {
         });
         FragmentActivity fragmentActivity = CViewUtils.getFragmentActivity(readerView.getContext());
         if (fragmentActivity != null) {
+            CViewUtils.bindToolsTheme(styleDialogFragment, readerView.getContext());
             styleDialogFragment.show(fragmentActivity.getSupportFragmentManager(), "styleDialog");
         }
     }

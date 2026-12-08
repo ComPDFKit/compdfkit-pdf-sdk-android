@@ -191,6 +191,7 @@ public class CPDFDocumentHelper {
                 verifyPasswordDialogFragment.setVerifyCompleteListener(document ->
                         applyDocument(document, callback));
                 if (fragmentActivity != null) {
+                    CViewUtils.bindToolsTheme(verifyPasswordDialogFragment, readerView.getContext());
                     verifyPasswordDialogFragment.show(fragmentActivity.getSupportFragmentManager(),
                             "verifyPwdDialog");
                 }
@@ -253,6 +254,7 @@ public class CPDFDocumentHelper {
             }
             alertDialog.dismiss();
         });
+        CViewUtils.bindToolsTheme(alertDialog, readerView.getContext());
         alertDialog.show(fragmentActivity.getSupportFragmentManager(), "rwPermissionDialog");
     }
 

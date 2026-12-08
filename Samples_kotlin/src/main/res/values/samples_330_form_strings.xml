@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="form_fields_advanced_test_title">Advanced Form Fields</string>
+    <string name="form_fields_advanced_test_desc">Set widget mapping names, alignment, CMYK and gray colors, dashed borders, tab order, number formats, validation ranges, maximum length and comb layout; add date, QR code and image fields; attach trigger actions with an action chain. The sample reopens the PDF, reads every value back, then removes an action.</string>
+</resources>

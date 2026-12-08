@@ -30,6 +30,7 @@ import androidx.constraintlayout.widget.Group;
 import androidx.fragment.app.FragmentActivity;
 
 import com.compdfkit.tools.R;
+import com.compdfkit.tools.common.pdf.CPDFInstanceContext;
 import com.compdfkit.tools.common.utils.CToastUtil;
 import com.compdfkit.tools.common.utils.customevent.CPDFCustomEventCallbackHelper;
 import com.compdfkit.tools.common.utils.customevent.CPDFCustomEventField;
@@ -315,7 +316,12 @@ public class CSearchReplaceToolbar extends LinearLayout implements View.OnClickL
 
             @Override
             public void onTextChanged(CharSequence s, int start, int before, int count) {
-                CPDFSearchReplaceDatas.getInstance().updateKeywords(TextUtils.isEmpty(s) ? "" : s.toString());
+                String replaceText = TextUtils.isEmpty(s) ? "" : s.toString();
+                CPDFInstanceContext instanceContext = CPDFInstanceContext.get(CSearchReplaceToolbar.this);
+                if (instanceContext != null) {
+                    instanceContext.setSearchReplaceText(replaceText);
+                }
+                CPDFSearchReplaceDatas.getInstance().updateKeywords(replaceText);
             }
 
             @Override
@@ -398,7 +404,7 @@ public class CSearchReplaceToolbar extends LinearLayout implements View.OnClickL
     private void notifySearchBackButtonTapped() {
         Map<String, Object> extraMap = new HashMap<>();
         extraMap.put(CPDFCustomEventField.CUSTOM_EVENT_TYPE, CPDFCustomEventType.SEARCH_BACK_BUTTON_TAPPED);
-        CPDFCustomEventCallbackHelper.getInstance().notifyClick(IDENTIFIER_SEARCH_BACK_BUTTON, extraMap);
+        CPDFCustomEventCallbackHelper.getInstance().notifyClick(this, IDENTIFIER_SEARCH_BACK_BUTTON, extraMap);
     }
 
     public void setViewType(ViewType viewType) {
@@ -654,6 +660,7 @@ public class CSearchReplaceToolbar extends LinearLayout implements View.OnClickL
                 resetSearch();
             }
         });
+        CViewUtils.bindToolsTheme(settingsDialog, getContext());
         settingsDialog.show(fragmentActivity.getSupportFragmentManager(), "searchSettingDialog");
     }
 
@@ -663,6 +670,7 @@ public class CSearchReplaceToolbar extends LinearLayout implements View.OnClickL
             return;
         }
         CSearchResultDialogFragment searchResultDialog = new CSearchResultDialogFragment();
+        CViewUtils.bindToolsTheme(searchResultDialog, getContext());
         searchResultDialog.show(fragmentActivity.getSupportFragmentManager(), "searchResultDialogFragment");
         searchResultDialog.setSearchTextInfos(list);
         searchResultDialog.setOnClickSearchItemListener(clickItem -> {
@@ -722,6 +730,7 @@ public class CSearchReplaceToolbar extends LinearLayout implements View.OnClickL
                 return;
             }
             loadingDialog = CLoadingDialog.newInstance();
+            CViewUtils.bindToolsTheme(loadingDialog, getContext());
             loadingDialog.show(fragmentActivity.getSupportFragmentManager(), "loadingDialog");
         }
     }

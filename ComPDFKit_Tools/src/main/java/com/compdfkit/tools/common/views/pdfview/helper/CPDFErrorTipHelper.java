@@ -61,6 +61,7 @@ public final class CPDFErrorTipHelper {
                     alertDialog.setConfirmClickListener(v -> alertDialog.dismiss());
                     FragmentActivity fragmentActivity = CViewUtils.getFragmentActivity(context);
                     if (fragmentActivity != null) {
+                        CViewUtils.bindToolsTheme(alertDialog, context);
                         alertDialog.show(fragmentActivity.getSupportFragmentManager(), "alertDialog");
                     }
                     break;

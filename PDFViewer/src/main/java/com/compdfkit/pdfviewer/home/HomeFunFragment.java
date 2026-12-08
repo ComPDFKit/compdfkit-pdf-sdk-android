@@ -23,6 +23,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.compdfkit.pdfviewer.R;
 import com.compdfkit.pdfviewer.databinding.FragmentHomeBinding;
+import com.compdfkit.pdfviewer.home.compare.CompareDocumentsActivity;
 import com.compdfkit.pdfviewer.home.datas.FunDatas;
 import com.compdfkit.pdfviewer.home.samples.SamplesFactory;
 import com.compdfkit.tools.common.pdf.CPDFDocumentActivity;
@@ -86,7 +87,7 @@ public class HomeFunFragment extends Fragment {
                     CPDFCommomUtils.gotoWebsite(getContext(), getString(R.string.tools_compdf_security_url), null);
                     break;
                 case CompareDocuments:
-                    CPDFCommomUtils.gotoWebsite(getContext(), getString(R.string.tools_compdf_compare_url), null);
+                    startActivity(new Intent(getContext(), CompareDocumentsActivity.class));
                     break;
                 case Conversion:
                     CPDFCommomUtils.gotoWebsite(getContext(), getString(R.string.tools_compdf_conversion_url), null);
@@ -96,6 +97,9 @@ public class HomeFunFragment extends Fragment {
                     break;
                 case Measurement:
                     CPDFCommomUtils.gotoWebsite(getContext(), getString(R.string.tools_contact_sales_url), null);
+                    break;
+                case MultipleDocuments:
+                    startActivity(new Intent(getContext(), MultipleDocumentsActivity.class));
                     break;
                 case FunSample:
                     startActivity(new Intent(getContext(), FunSamplesActivity.class));

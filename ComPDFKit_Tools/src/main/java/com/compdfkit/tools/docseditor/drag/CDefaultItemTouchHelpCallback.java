@@ -208,14 +208,14 @@ public class CDefaultItemTouchHelpCallback extends ItemTouchHelper.Callback {
         /**
          * 
          *
-         * @param sourcePosition：sourcePosition
-         * @param targetPosition：targetPosition
-         * @param sourceViewHolder：sourceViewHolder
+         * @param sourcePosition: sourcePosition
+         * @param targetPosition: targetPosition
+         * @param sourceViewHolder: sourceViewHolder
          */
         void onMoved(RecyclerView.ViewHolder sourceViewHolder, int sourcePosition, int targetPosition);
 
         /**
-         * @description：
+         * @description:
          */
         void onSwaped(RecyclerView.ViewHolder sourceViewHolder, RecyclerView.ViewHolder targetViewHolder);
     }

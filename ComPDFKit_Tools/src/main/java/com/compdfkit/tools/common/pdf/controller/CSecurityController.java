@@ -141,7 +141,7 @@ public class CSecurityController {
         watermarkEditDialog.setDismissListener(() -> {
             Map<String, Object> extraMap = new HashMap<>();
             extraMap.put(CPDFCustomEventField.CUSTOM_EVENT_TYPE, ADD_WATERMARK_DIALOG_DISMISSED);
-            CPDFCustomEventCallbackHelper.getInstance().notifyClick("", extraMap);
+            CPDFCustomEventCallbackHelper.getInstance().notifyClick(pdfView, "", extraMap);
         });
         watermarkEditDialog.show(fragment.getChildFragmentManager(), "watermarkEditDialog");
     }

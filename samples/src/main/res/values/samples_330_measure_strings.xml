@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="measure_test_title">Annotation Measurement</string>
+    <string name="measure_test_desc">Attach distance, perimeter, area, angle, arc and count measurements to annotations with known geometry, check the results, change the measurement scale, then reopen the PDF and read the stored measurements back.</string>
+</resources>

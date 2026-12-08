@@ -22,9 +22,9 @@ import java.util.Map;
 public class CEditPathContextMenuView implements ContextMenuEditPathProvider {
     @Override
     public View createEditPathAreaContentView(CPDFContextMenuHelper helper, CPDFPageView pageView, RectF area) {
-        ContextMenuView menuView = new ContextMenuView(pageView.getContext());
+        ContextMenuView menuView = new ContextMenuView(pageView);
 
-        Map<String, List<ContextMenuConfig.ContextMenuActionItem>> editorModeConfig = CPDFApplyConfigUtil.getInstance().getContentEditorModeContextMenuConfig();
+        Map<String, List<ContextMenuConfig.ContextMenuActionItem>> editorModeConfig = CPDFApplyConfigUtil.getInstance().getContentEditorModeContextMenuConfig(helper.getReaderView());
         List<ContextMenuConfig.ContextMenuActionItem> editPathContent = editorModeConfig.get("editPathContent");
 
         if (editPathContent == null) {
@@ -44,7 +44,7 @@ public class CEditPathContextMenuView implements ContextMenuEditPathProvider {
                         CPDFEditArea editArea = helper.getReaderView().getSelectEditArea();
                         extraMap.put(CPDFCustomEventField.EDIT_AREA, editArea);
                         extraMap.put(CPDFCustomEventField.CUSTOM_EVENT_TYPE, CPDFCustomEventType.CONTEXT_MENU_ITEM_TAPPED);
-                        CPDFCustomEventCallbackHelper.getInstance().notifyClick(contextMenuActionItem.identifier, extraMap);
+                        CPDFCustomEventCallbackHelper.getInstance().notifyClick(helper.getReaderView(), contextMenuActionItem.identifier, extraMap);
                         pageView.cancelSelections();
                         helper.dismissContextMenu();
                     });

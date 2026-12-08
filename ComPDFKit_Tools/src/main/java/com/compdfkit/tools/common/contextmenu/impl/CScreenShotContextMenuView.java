@@ -24,6 +24,7 @@ import com.compdfkit.tools.common.contextmenu.interfaces.ContextMenuScreenShotPr
 import com.compdfkit.tools.common.contextmenu.provider.ContextMenuView;
 import com.compdfkit.tools.common.pdf.CPDFApplyConfigUtil;
 import com.compdfkit.tools.common.pdf.CPDFDocumentFragment;
+import com.compdfkit.tools.common.pdf.CPDFInstanceContext;
 import com.compdfkit.tools.common.pdf.config.ContextMenuConfig;
 import com.compdfkit.tools.common.utils.CFileUtils;
 import com.compdfkit.tools.common.utils.customevent.CPDFCustomEventCallbackHelper;
@@ -45,10 +46,10 @@ public class CScreenShotContextMenuView implements ContextMenuScreenShotProvider
 
     @Override
     public View getScreenShotContentView(CPDFContextMenuHelper helper, CPDFPageView pageView, LayoutInflater inflater, RectF rectF) {
-        Map<String, List<ContextMenuConfig.ContextMenuActionItem>> globalConfig = CPDFApplyConfigUtil.getInstance().getGlobalContextMenuConfig();
+        Map<String, List<ContextMenuConfig.ContextMenuActionItem>> globalConfig = CPDFApplyConfigUtil.getInstance().getGlobalContextMenuConfig(helper.getReaderView());
         List<ContextMenuConfig.ContextMenuActionItem> screenShotMenu = globalConfig.get("screenshot");
 
-        ContextMenuView menuView = new ContextMenuView(pageView.getContext());
+        ContextMenuView menuView = new ContextMenuView(pageView);
         if (screenShotMenu == null) {
             return menuView;
         }
@@ -80,7 +81,7 @@ public class CScreenShotContextMenuView implements ContextMenuScreenShotProvider
                         Map<String, Object> extraMap = new HashMap<>();
                         extraMap.put(CPDFCustomEventField.CUSTOM_EVENT_TYPE, CPDFCustomEventType.CONTEXT_MENU_ITEM_TAPPED);
                         extraMap.put(CPDFCustomEventField.IMAGE, bitmap);
-                        CPDFCustomEventCallbackHelper.getInstance().notifyClick(item.identifier, extraMap);
+                        CPDFCustomEventCallbackHelper.getInstance().notifyClick(helper.getReaderView(), item.identifier, extraMap);
                         exitScreenShot(helper);
                     });
                     break;
@@ -90,15 +91,9 @@ public class CScreenShotContextMenuView implements ContextMenuScreenShotProvider
     }
 
     private void exitScreenShot(CPDFContextMenuHelper helper) {
-        CPDFReaderView readerView = helper.getReaderView();
-        FragmentActivity fragmentActivity = CViewUtils.getFragmentActivity(readerView.getContext());
-        if (fragmentActivity != null) {
-            Fragment fragment = fragmentActivity.getSupportFragmentManager()
-                    .findFragmentByTag("documentFragment");
-            if (fragment instanceof CPDFDocumentFragment) {
-                CPDFDocumentFragment documentFragment = (CPDFDocumentFragment) fragment;
-                documentFragment.exitScreenShot();
-            }
+        CPDFDocumentFragment documentFragment = CPDFInstanceContext.fragmentOf(helper.getReaderView());
+        if (documentFragment != null) {
+            documentFragment.exitScreenShot();
         }
     }
 

@@ -33,7 +33,7 @@ public class CPDFStampTextView extends View {
         NULL(0),
 
         /**
-         * show date， 1970-01-01
+         * show date, 1970-01-01
          */
         DATE(1),
 

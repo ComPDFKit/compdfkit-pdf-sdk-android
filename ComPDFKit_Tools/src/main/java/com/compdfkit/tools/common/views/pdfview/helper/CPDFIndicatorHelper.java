@@ -131,6 +131,7 @@ public class CPDFIndicatorHelper {
             });
             FragmentActivity fragmentActivity = CViewUtils.getFragmentActivity(readerView.getContext());
             if (fragmentActivity != null) {
+                CViewUtils.bindToolsTheme(dialog, readerView.getContext());
                 dialog.show(fragmentActivity.getSupportFragmentManager(), "gotoPageDialog");
             }
         });

@@ -77,7 +77,7 @@ class TextExtractTest : PDFSamples() {
         document.open(getAssetsTempFile(context(), "text.pdf"))
         val page = document.pageAtIndex(0)
         val textPage = page.textPage
-        // Extract the text within the range of （0, 0, 500, 500) on the first page
+        // Extract the text within the range of (0, 0, 500, 500) on the first page
         var selectRect: RectF? = RectF(0f, 0f, 300f, 300f)
         val size = page.size
         selectRect = page.convertRectFromPage(false, size.width(), size.height(), selectRect)

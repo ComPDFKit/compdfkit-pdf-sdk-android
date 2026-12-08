@@ -20,6 +20,7 @@ import com.compdfkit.tools.common.pdf.config.ContextMenuConfig;
 import com.compdfkit.tools.common.utils.customevent.CPDFCustomEventCallbackHelper;
 import com.compdfkit.tools.common.utils.customevent.CPDFCustomEventField;
 import com.compdfkit.tools.common.utils.customevent.CPDFCustomEventType;
+import com.compdfkit.tools.common.utils.viewutils.CViewUtils;
 import com.compdfkit.tools.common.views.pdfproperties.pdfstyle.CAnnotStyle;
 import com.compdfkit.tools.common.views.pdfproperties.pdfstyle.CStyleDialogFragment;
 import com.compdfkit.tools.common.views.pdfproperties.pdfstyle.CStyleType;
@@ -34,8 +35,8 @@ import java.util.Map;
 public class CTextFieldContextMenuView implements ContextMenuTextFieldProvider {
     @Override
     public View createTextFieldContentView(CPDFContextMenuHelper helper, CPDFPageView pageView, CPDFTextWidgetImpl textWidgetImpl) {
-        ContextMenuView menuView = new ContextMenuView(pageView.getContext());
-        Map<String, List<ContextMenuConfig.ContextMenuActionItem>> annotationModeConfig = CPDFApplyConfigUtil.getInstance().getFormsModeContextMenuConfig();
+        ContextMenuView menuView = new ContextMenuView(pageView);
+        Map<String, List<ContextMenuConfig.ContextMenuActionItem>> annotationModeConfig = CPDFApplyConfigUtil.getInstance().getFormsModeContextMenuConfig(helper.getReaderView());
         List<ContextMenuConfig.ContextMenuActionItem> textFieldContent = annotationModeConfig.get("textField");
 
         if (textFieldContent == null) {
@@ -50,6 +51,7 @@ public class CTextFieldContextMenuView implements ContextMenuTextFieldProvider {
                         CStyleDialogFragment styleDialogFragment = CStyleDialogFragment.newInstance(style);
                         styleManager.setAnnotStyleFragmentListener(styleDialogFragment);
                         styleManager.setDialogHeightCallback(styleDialogFragment, helper.getReaderView());
+                        CViewUtils.bindToolsTheme(styleDialogFragment, helper.getReaderView());
                         styleDialogFragment.show(helper.getFragmentManager());
                         helper.dismissContextMenu();
                     });
@@ -65,7 +67,7 @@ public class CTextFieldContextMenuView implements ContextMenuTextFieldProvider {
                         Map<String, Object> extraMap = new java.util.HashMap<>();
                         extraMap.put(CPDFCustomEventField.CUSTOM_EVENT_TYPE, CPDFCustomEventType.CONTEXT_MENU_ITEM_TAPPED);
                         extraMap.put(CPDFCustomEventField.WIDGET, textWidgetImpl.onGetAnnotation());
-                        CPDFCustomEventCallbackHelper.getInstance().notifyClick(contextMenuActionItem.identifier, extraMap);
+                        CPDFCustomEventCallbackHelper.getInstance().notifyClick(helper.getReaderView(), contextMenuActionItem.identifier, extraMap);
                         helper.dismissContextMenu();
                     });
                     break;

@@ -37,6 +37,10 @@
             android:name=".SampleDetailActivity"
             android:exported="true" />
 
+        <activity
+            android:name=".PDFPreviewActivity"
+            android:exported="false" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"

@@ -46,6 +46,9 @@ import java.util.Map;
 public class CStyleDialogFragment extends CBasicBottomSheetDialogFragment implements CBasicPropertiesFragment.OnSwitchFragmentListener {
     private static final String IDENTIFIER_ANNOTATION_STYLE_DIALOG = "annotation_style_dialog";
 
+    @Nullable
+    private java.lang.ref.WeakReference<View> eventSource;
+
     protected ConstraintLayout clToolbar;
 
     protected AppCompatImageView ivPreviousFragment;
@@ -100,7 +103,8 @@ public class CStyleDialogFragment extends CBasicBottomSheetDialogFragment implem
             return;
         }
         if (styleUIParams == null){
-            styleUIParams = CStyleUIParams.defaultStyle(getContext(), annotStyle.getType());
+            styleUIParams = CStyleUIParams.defaultStyle(getContext(), annotStyle.getType(),
+                CViewUtils.findToolsThemeId(this));
         }
         viewModel = new ViewModelProvider(getActivity()).get(CStyleViewModel.class);
         setStyle(STYLE_NORMAL, styleUIParams.theme);
@@ -301,6 +305,14 @@ public class CStyleDialogFragment extends CBasicBottomSheetDialogFragment implem
         this.annotStyleChangeListenerList.add(annotStyleChangeListener);
     }
 
+    /**
+     * View of the document this dialog edits; custom events are routed to that document's
+     * receiver.
+     */
+    public void setEventSource(@Nullable View source) {
+        this.eventSource = source != null ? new java.lang.ref.WeakReference<>(source) : null;
+    }
+
     public void setStyleDialogDismissListener(COnDialogDismissListener styleDialogDismissListener) {
         this.styleDialogDismissListener = styleDialogDismissListener;
     }
@@ -315,7 +327,8 @@ public class CStyleDialogFragment extends CBasicBottomSheetDialogFragment implem
             extraMap.put(CPDFCustomEventField.CUSTOM_EVENT_TYPE, CPDFCustomEventType.CONTENT_EDITOR_STYLE_DIALOG_DISMISSED);
         }
         extraMap.put(CPDFCustomEventField.STYLE_TYPE, style.getType().name());
-        CPDFCustomEventCallbackHelper.getInstance().notifyClick(IDENTIFIER_ANNOTATION_STYLE_DIALOG, extraMap);
+        View source = eventSource != null ? eventSource.get() : null;
+        CPDFCustomEventCallbackHelper.getInstance().notifyClick(source, IDENTIFIER_ANNOTATION_STYLE_DIALOG, extraMap);
     }
 
     @Override

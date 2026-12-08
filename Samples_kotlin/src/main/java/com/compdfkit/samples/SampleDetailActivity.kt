@@ -14,10 +14,12 @@ import android.content.DialogInterface
 import android.content.Intent
 import android.os.Bundle
 import android.widget.ScrollView
+import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.AppCompatTextView
 import androidx.appcompat.widget.Toolbar
+import com.compdfkit.samples.samples.AnnotationApiSample
 import com.compdfkit.samples.util.FileUtils
 import com.compdfkit.samples.util.LoggingOutputListener
 import com.google.android.material.button.MaterialButton
@@ -48,12 +50,20 @@ open class SampleDetailActivity : AppCompatActivity() {
             tvDescription.text = pdfSamples!!.description
             pdfSamples?.outputFileList?.clear()
         }
+        val sharingSample = (pdfSamples as? AnnotationApiSample)?.takeIf { it.usesSharingPreview }
+        if (savedInstanceState == null) {
+            sharingSample?.clearSharingPreviewFiles()
+        }
         btnRun.setOnClickListener {
             Thread {
                 pdfSamples?.run(outputListener)
             }.start()
         }
         btnOpenFiles.setOnClickListener {
+            if (sharingSample != null) {
+                showSharingPreviews(sharingSample.sharingPreviewFiles)
+                return@setOnClickListener
+            }
             pdfSamples?.let { pdfSamples ->
                 pdfSamples.outputFileList.let {
                     AlertDialog.Builder(this)
@@ -61,6 +71,10 @@ open class SampleDetailActivity : AppCompatActivity() {
                                 setTitle(R.string.choose_a_file_to_open)
                                 setItems(pdfSamples.outputFileNames) { _: DialogInterface?, which: Int ->
                                     val filePath = it[which]
+                                    if (filePath.endsWith(".pdf")) {
+                                        PDFPreviewActivity.open(this@SampleDetailActivity, filePath)
+                                        return@setItems
+                                    }
                                     var mimeType = "application/pdf"
                                     if (filePath.endsWith(".pdf")) {
                                         mimeType = "application/pdf"
@@ -75,6 +89,24 @@ open class SampleDetailActivity : AppCompatActivity() {
                 }
             }
         }
+    }
+
+    private fun showSharingPreviews(paths: List<String>) {
+        if (paths.isEmpty()) {
+            Toast.makeText(this, R.string.annotation_sharing_preview_not_ready, Toast.LENGTH_SHORT).show()
+            return
+        }
+        AlertDialog.Builder(this)
+            .setTitle(R.string.choose_a_file_to_open)
+            .setItems(R.array.annotation_sharing_preview_options) { _, which ->
+                val before = which == 0
+                PDFPreviewActivity.open(
+                    this, paths[which],
+                    getString(if (before) R.string.annotation_sharing_before else R.string.annotation_sharing_after),
+                    getString(if (before) R.string.annotation_sharing_before_hint else R.string.annotation_sharing_after_hint)
+                )
+            }
+            .show()
     }
 
     override fun onSupportNavigateUp(): Boolean {

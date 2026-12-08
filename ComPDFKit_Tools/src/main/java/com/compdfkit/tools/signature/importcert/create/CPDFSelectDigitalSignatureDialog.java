@@ -31,6 +31,7 @@ import com.compdfkit.tools.R;
 import com.compdfkit.tools.annotation.pdfproperties.pdfsignature.CAddSignatureActivity;
 import com.compdfkit.tools.common.basic.fragment.CBasicThemeDialogFragment;
 import com.compdfkit.tools.common.pdf.CPDFApplyConfigUtil;
+import com.compdfkit.tools.common.utils.viewutils.CViewUtils;
 import com.compdfkit.tools.common.utils.CFileUtils;
 import com.compdfkit.tools.signature.interfaces.COnSelectCertFileListener;
 
@@ -77,7 +78,7 @@ public class CPDFSelectDigitalSignatureDialog extends CBasicThemeDialogFragment 
         intent.putExtra(CAddSignatureActivity.EXTRA_TITLE, getString(R.string.tools_customize_the_signature_appearance));
         intent.putExtra(CAddSignatureActivity.EXTRA_SCREEN_ORIENTATION, ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);
         intent.putExtra(CAddSignatureActivity.EXTRA_HIDE_TYPEFACE, true);
-        intent.putExtra(CAddSignatureActivity.EXTRA_THEME_ID, CPDFApplyConfigUtil.getInstance().getGlobalThemeId());
+        intent.putExtra(CAddSignatureActivity.EXTRA_THEME_ID, toolsThemeId());
         addSignatureLauncher.launch(intent);
     }
 
@@ -141,6 +142,10 @@ public class CPDFSelectDigitalSignatureDialog extends CBasicThemeDialogFragment 
     public interface COnCertDigitalSignListener {
         void sign(String certFilePath, String certPassword, String signImagePath);
     }
+
+    @SuppressWarnings("deprecation")
+    private int toolsThemeId() {
+        int themeId = CViewUtils.findToolsThemeId(this);
+        return themeId != 0 ? themeId : CPDFApplyConfigUtil.getInstance().getGlobalThemeId();
+    }
 }
-
-

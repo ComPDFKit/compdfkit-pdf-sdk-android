@@ -24,6 +24,7 @@ import com.compdfkit.tools.common.contextmenu.interfaces.ContextMenuEditTextProv
 import com.compdfkit.tools.common.contextmenu.provider.ContextMenuMultipleLineView;
 import com.compdfkit.tools.common.contextmenu.provider.ContextMenuView;
 import com.compdfkit.tools.common.pdf.CPDFApplyConfigUtil;
+import com.compdfkit.tools.common.pdf.CPDFInstanceContext;
 import com.compdfkit.tools.common.pdf.config.CPDFConfiguration;
 import com.compdfkit.tools.common.pdf.config.ContentEditorConfig;
 import com.compdfkit.tools.common.pdf.config.ContextMenuConfig;
@@ -52,10 +53,10 @@ public class CEditTextContextMenuView implements ContextMenuEditTextProvider {
     @Override
     public View createEditTextAreaContentView(CPDFContextMenuHelper helper, CPDFPageView pageView,
                                               CPDFEditSelections cpdfEditSelections) {
-        ContextMenuMultipleLineView menuView = new ContextMenuMultipleLineView(pageView.getContext());
+        ContextMenuMultipleLineView menuView = new ContextMenuMultipleLineView(pageView);
 
         Map<String, List<ContextMenuConfig.ContextMenuActionItem>> editorModeConfig = CPDFApplyConfigUtil.getInstance()
-                .getContentEditorModeContextMenuConfig();
+                .getContentEditorModeContextMenuConfig(helper.getReaderView());
         List<ContextMenuConfig.ContextMenuActionItem> editTextAreaContent = editorModeConfig.get(
                 "editTextAreaContent");
 
@@ -74,6 +75,7 @@ public class CEditTextContextMenuView implements ContextMenuEditTextProvider {
                         styleManager.setDialogHeightCallback(dialogFragment, helper.getReaderView());
                         if (helper.getReaderView() != null && helper.getReaderView().getContext() != null) {
                             if (helper.getFragmentManager() != null) {
+                                CViewUtils.bindToolsTheme(dialogFragment, helper.getReaderView());
                                 dialogFragment.show(helper.getFragmentManager(), "noteEditDialog");
                             }
                             helper.dismissContextMenu();
@@ -119,7 +121,7 @@ public class CEditTextContextMenuView implements ContextMenuEditTextProvider {
                             extraMap.put(CPDFCustomEventField.EDIT_AREA, cpdfEditSelections);
                         }
                         extraMap.put(CPDFCustomEventField.CUSTOM_EVENT_TYPE, CPDFCustomEventType.CONTEXT_MENU_ITEM_TAPPED);
-                        CPDFCustomEventCallbackHelper.getInstance().notifyClick(contextMenuActionItem.identifier, extraMap);
+                        CPDFCustomEventCallbackHelper.getInstance().notifyClick(helper.getReaderView(), contextMenuActionItem.identifier, extraMap);
                         helper.dismissContextMenu();
                     });
                     break;
@@ -135,7 +137,7 @@ public class CEditTextContextMenuView implements ContextMenuEditTextProvider {
                 || helper.getReaderView().getContext() == null) {
             return null;
         }
-        ContextMenuMultipleLineView menuView = new ContextMenuMultipleLineView(pageView.getContext());
+        ContextMenuMultipleLineView menuView = new ContextMenuMultipleLineView(pageView);
         int type = helper.getReaderView().getLoadType();
         switch (type) {
             case CPDFEditPage.LoadText:
@@ -154,12 +156,12 @@ public class CEditTextContextMenuView implements ContextMenuEditTextProvider {
 
     private View createLongPressWithEditTextModeView(CPDFContextMenuHelper helper,
                                                      final CPDFPageView pageView, final PointF point) {
-        ContextMenuMultipleLineView menuView = new ContextMenuMultipleLineView(pageView.getContext());
+        ContextMenuMultipleLineView menuView = new ContextMenuMultipleLineView(pageView);
         boolean isEditAreaValid = pageView.isEditTextAreaInClipboardValid();
         String text = CPDFTextUtils.getClipData(pageView.getContext());
 
         Map<String, List<ContextMenuConfig.ContextMenuActionItem>> editorModeConfig = CPDFApplyConfigUtil.getInstance()
-                .getContentEditorModeContextMenuConfig();
+                .getContentEditorModeContextMenuConfig(helper.getReaderView());
         List<ContextMenuConfig.ContextMenuActionItem> longPressWithEditTextMode = editorModeConfig.get(
                 "longPressWithEditTextMode");
 
@@ -171,7 +173,7 @@ public class CEditTextContextMenuView implements ContextMenuEditTextProvider {
             switch (contextMenuActionItem.key) {
                 case "addText":
                     menuView.addItem(contextMenuActionItem, R.string.tools_context_menu_add_text, v -> {
-                        CPDFConfiguration configuration = CPDFApplyConfigUtil.getInstance().getConfiguration();
+                        CPDFConfiguration configuration = CPDFInstanceContext.configOf(helper.getReaderView());
                         if (configuration != null) {
                             ContentEditorConfig.TextAttr textAttr = configuration.contentEditorConfig.initAttribute.text;
                             String psName = CPDFApplyConfigUtil.getInstance()
@@ -219,7 +221,7 @@ public class CEditTextContextMenuView implements ContextMenuEditTextProvider {
                         extraMap.put(CPDFCustomEventField.CUSTOM_EVENT_TYPE, CPDFCustomEventType.CONTEXT_MENU_ITEM_TAPPED);
                         extraMap.put(CPDFCustomEventField.POINT, helper.convertPagePoint(pageView, point));
                         extraMap.put(CPDFCustomEventField.PAGE_INDEX, pageView.getPageNum());
-                        CPDFCustomEventCallbackHelper.getInstance().notifyClick(contextMenuActionItem.identifier, extraMap);
+                        CPDFCustomEventCallbackHelper.getInstance().notifyClick(helper.getReaderView(), contextMenuActionItem.identifier, extraMap);
                         helper.dismissContextMenu();
                     });
                     break;
@@ -230,11 +232,11 @@ public class CEditTextContextMenuView implements ContextMenuEditTextProvider {
 
     private View createLongPressWithEditImageModeView(CPDFContextMenuHelper helper,
                                                       final CPDFPageView pageView, final PointF point) {
-        ContextMenuMultipleLineView menuView = new ContextMenuMultipleLineView(pageView.getContext());
+        ContextMenuMultipleLineView menuView = new ContextMenuMultipleLineView(pageView);
         String text = CPDFTextUtils.getClipData(pageView.getContext());
 
         Map<String, List<ContextMenuConfig.ContextMenuActionItem>> editorModeConfig = CPDFApplyConfigUtil.getInstance()
-                .getContentEditorModeContextMenuConfig();
+                .getContentEditorModeContextMenuConfig(helper.getReaderView());
         List<ContextMenuConfig.ContextMenuActionItem> longPressWithEditImageMode = editorModeConfig.get(
                 "longPressWithEditImageMode");
 
@@ -258,6 +260,7 @@ public class CEditTextContextMenuView implements ContextMenuEditTextProvider {
                         });
                         FragmentManager fragmentManager = helper.getFragmentManager();
                         if (fragmentManager != null) {
+                            CViewUtils.bindToolsTheme(fragment, helper.getReaderView());
                             fragment.show(fragmentManager, "importImage");
                             helper.dismissContextMenu();
                         }
@@ -278,7 +281,7 @@ public class CEditTextContextMenuView implements ContextMenuEditTextProvider {
                         extraMap.put(CPDFCustomEventField.CUSTOM_EVENT_TYPE, CPDFCustomEventType.CONTEXT_MENU_ITEM_TAPPED);
                         extraMap.put(CPDFCustomEventField.POINT, helper.convertPagePoint(pageView, point));
                         extraMap.put(CPDFCustomEventField.PAGE_INDEX, pageView.getPageNum());
-                        CPDFCustomEventCallbackHelper.getInstance().notifyClick(contextMenuActionItem.identifier, extraMap);
+                        CPDFCustomEventCallbackHelper.getInstance().notifyClick(helper.getReaderView(), contextMenuActionItem.identifier, extraMap);
                         helper.dismissContextMenu();
                     });
                     break;
@@ -289,12 +292,12 @@ public class CEditTextContextMenuView implements ContextMenuEditTextProvider {
 
     private View createLongPressWithAllModeView(CPDFContextMenuHelper helper,
                                                 final CPDFPageView pageView, final PointF point) {
-        ContextMenuMultipleLineView menuView = new ContextMenuMultipleLineView(pageView.getContext());
+        ContextMenuMultipleLineView menuView = new ContextMenuMultipleLineView(pageView);
         String text = CPDFTextUtils.getClipData(pageView.getContext());
         boolean isEditAreaValid = pageView.isEditTextAreaInClipboardValid();
 
         Map<String, List<ContextMenuConfig.ContextMenuActionItem>> editorModeConfig = CPDFApplyConfigUtil.getInstance()
-                .getContentEditorModeContextMenuConfig();
+                .getContentEditorModeContextMenuConfig(helper.getReaderView());
         List<ContextMenuConfig.ContextMenuActionItem> longPressWithAllMode = editorModeConfig.get(
                 "longPressWithAllMode");
 
@@ -336,7 +339,7 @@ public class CEditTextContextMenuView implements ContextMenuEditTextProvider {
                         extraMap.put(CPDFCustomEventField.CUSTOM_EVENT_TYPE, CPDFCustomEventType.CONTEXT_MENU_ITEM_TAPPED);
                         extraMap.put(CPDFCustomEventField.POINT, helper.convertPagePoint(pageView, point));
                         extraMap.put(CPDFCustomEventField.PAGE_INDEX, pageView.getPageNum());
-                        CPDFCustomEventCallbackHelper.getInstance().notifyClick(contextMenuActionItem.identifier, extraMap);
+                        CPDFCustomEventCallbackHelper.getInstance().notifyClick(helper.getReaderView(), contextMenuActionItem.identifier, extraMap);
                         helper.dismissContextMenu();
                     });
                     break;
@@ -353,11 +356,11 @@ public class CEditTextContextMenuView implements ContextMenuEditTextProvider {
                 || helper.getReaderView().getContext() == null) {
             return null;
         }
-        ContextMenuMultipleLineView menuView = new ContextMenuMultipleLineView(pageView.getContext());
+        ContextMenuMultipleLineView menuView = new ContextMenuMultipleLineView(pageView);
         final CPDFEditTextSelections textSelections = (CPDFEditTextSelections) selections;
 
         Map<String, List<ContextMenuConfig.ContextMenuActionItem>> editorModeConfig = CPDFApplyConfigUtil.getInstance()
-                .getContentEditorModeContextMenuConfig();
+                .getContentEditorModeContextMenuConfig(helper.getReaderView());
         List<ContextMenuConfig.ContextMenuActionItem> editSelectTextContent = editorModeConfig.get(
                 "editSelectTextContent");
 
@@ -375,6 +378,7 @@ public class CEditTextContextMenuView implements ContextMenuEditTextProvider {
                         CStyleDialogFragment dialogFragment = CStyleDialogFragment.newInstance(annotStyle);
                         styleManager.setAnnotStyleFragmentListener(dialogFragment);
                         if (helper.getFragmentManager() != null) {
+                            CViewUtils.bindToolsTheme(dialogFragment, helper.getReaderView());
                             dialogFragment.show(helper.getFragmentManager(), "noteEditDialog");
                         }
                         helper.dismissContextMenu();
@@ -455,7 +459,7 @@ public class CEditTextContextMenuView implements ContextMenuEditTextProvider {
                         Map<String, Object> extraMap = new HashMap<>();
                         extraMap.put(CPDFCustomEventField.CUSTOM_EVENT_TYPE, CPDFCustomEventType.CONTEXT_MENU_ITEM_TAPPED);
                         extraMap.put(CPDFCustomEventField.EDIT_AREA, textSelections);
-                        CPDFCustomEventCallbackHelper.getInstance().notifyClick(contextMenuActionItem.identifier, extraMap);
+                        CPDFCustomEventCallbackHelper.getInstance().notifyClick(helper.getReaderView(), contextMenuActionItem.identifier, extraMap);
                         pageView.cancelSelections();
                         helper.dismissContextMenu();
                     });
@@ -470,10 +474,10 @@ public class CEditTextContextMenuView implements ContextMenuEditTextProvider {
         if (pageView == null) {
             return null;
         }
-        ContextMenuView menuView = new ContextMenuView(pageView.getContext());
+        ContextMenuView menuView = new ContextMenuView(pageView);
 
         Map<String, List<ContextMenuConfig.ContextMenuActionItem>> editorModeConfig = CPDFApplyConfigUtil.getInstance()
-                .getContentEditorModeContextMenuConfig();
+                .getContentEditorModeContextMenuConfig(helper.getReaderView());
         List<ContextMenuConfig.ContextMenuActionItem> editTextContent = editorModeConfig.get(
                 "editTextContent");
 

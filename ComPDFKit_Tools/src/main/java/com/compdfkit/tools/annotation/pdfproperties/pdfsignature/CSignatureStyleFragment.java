@@ -68,7 +68,7 @@ public class CSignatureStyleFragment extends CBasicPropertiesFragment {
         fabAddSignature.setOnClickListener(v -> {
             Intent intent = new Intent(getContext(), CAddSignatureActivity.class);
             intent.putExtra(CAddSignatureActivity.EXTRA_SCREEN_ORIENTATION, CViewUtils.isLandScape(getContext())?ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE : ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
-            intent.putExtra(CAddSignatureActivity.EXTRA_THEME_ID, CPDFApplyConfigUtil.getInstance().getGlobalThemeId());
+            intent.putExtra(CAddSignatureActivity.EXTRA_THEME_ID, toolsThemeId());
             addSignatureLauncher.launch(intent);
         });
         signatureListAdapter = new CSignatureListAdapter();
@@ -116,5 +116,11 @@ public class CSignatureStyleFragment extends CBasicPropertiesFragment {
         }else {
             clEmptyView.setVisibility(View.GONE);
         }
+    }
+
+    @SuppressWarnings("deprecation")
+    private int toolsThemeId() {
+        int themeId = CViewUtils.findToolsThemeId(this);
+        return themeId != 0 ? themeId : CPDFApplyConfigUtil.getInstance().getGlobalThemeId();
     }
 }

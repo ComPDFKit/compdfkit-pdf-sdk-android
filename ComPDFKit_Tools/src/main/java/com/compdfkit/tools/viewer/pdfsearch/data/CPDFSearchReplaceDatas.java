@@ -10,6 +10,11 @@
 package com.compdfkit.tools.viewer.pdfsearch.data;
 
 
+/**
+ * @deprecated Shared by every document view in the process. The replace text is now kept per
+ * document view in {@code CPDFInstanceContext#getSearchReplaceText()}.
+ */
+@Deprecated
 public class CPDFSearchReplaceDatas {
 
     private static CPDFSearchReplaceDatas instance;

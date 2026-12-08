@@ -62,6 +62,7 @@ public class CSignaturesUtils {
         });
         FragmentActivity fragmentActivity = CViewUtils.getFragmentActivity(pageView.getContext());
         if (fragmentActivity != null) {
+            CViewUtils.bindToolsTheme(styleDialogFragment, pageView.getContext());
             styleDialogFragment.show(fragmentActivity.getSupportFragmentManager(), "styleDialog");
         }
     }
@@ -87,6 +88,7 @@ public class CSignaturesUtils {
                     directoryDialog.setSelectFolderListener(dir -> sigitalSignatureDocument(signatureWidget,readerView, config, location, reason, certFilePath, certPassword, dir));
                     FragmentActivity fragmentActivity = CViewUtils.getFragmentActivity(pageView.getContext());
                     if (fragmentActivity != null) {
+                        CViewUtils.bindToolsTheme(directoryDialog, pageView.getContext());
                         directoryDialog.show(fragmentActivity.getSupportFragmentManager(), "selectFolderDialog");
                     }
                 } catch (Exception ignored) {
@@ -95,11 +97,13 @@ public class CSignaturesUtils {
             });
             FragmentActivity fragmentActivity = CViewUtils.getFragmentActivity(pageView.getContext());
             if (fragmentActivity != null) {
+                CViewUtils.bindToolsTheme(previewDialog, pageView.getContext());
                 previewDialog.show(fragmentActivity.getSupportFragmentManager(), "digitalSignPreviewDialog");
             }
         });
         FragmentActivity fragmentActivity = CViewUtils.getFragmentActivity(pageView.getContext());
         if (fragmentActivity != null) {
+            CViewUtils.bindToolsTheme(dialog, pageView.getContext());
             dialog.show(fragmentActivity.getSupportFragmentManager(), "styleDialog");
         }
     }
@@ -168,6 +172,7 @@ public class CSignaturesUtils {
 
         FragmentActivity fragmentActivity = CViewUtils.getFragmentActivity(pageView.getContext());
         if (fragmentActivity != null) {
+            CViewUtils.bindToolsTheme(signTypeDialog, pageView.getContext());
             signTypeDialog.show(fragmentActivity.getSupportFragmentManager(), "selectSignType");
         }
     }

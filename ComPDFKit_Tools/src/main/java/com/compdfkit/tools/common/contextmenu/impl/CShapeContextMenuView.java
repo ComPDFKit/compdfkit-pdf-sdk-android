@@ -22,6 +22,7 @@ import com.compdfkit.tools.common.utils.customevent.CPDFCustomEventCallbackHelpe
 import com.compdfkit.tools.common.utils.annotation.CPDFAnnotationManager;
 import com.compdfkit.tools.common.utils.customevent.CPDFCustomEventField;
 import com.compdfkit.tools.common.utils.customevent.CPDFCustomEventType;
+import com.compdfkit.tools.common.utils.viewutils.CViewUtils;
 import com.compdfkit.tools.common.views.pdfproperties.CTypeUtil;
 import com.compdfkit.tools.common.views.pdfproperties.pdfstyle.CAnnotStyle;
 import com.compdfkit.tools.common.views.pdfproperties.pdfstyle.CStyleDialogFragment;
@@ -37,8 +38,8 @@ public class CShapeContextMenuView implements ContextMenuShapeProvider {
 
     @Override
     public View createShapeContentView(CPDFContextMenuHelper helper, CPDFPageView pageView, CPDFBaseAnnotImpl annotImpl) {
-        ContextMenuView menuView = new ContextMenuView(helper.getReaderView().getContext());
-        Map<String, List<ContextMenuConfig.ContextMenuActionItem>> annotationModeConfig = CPDFApplyConfigUtil.getInstance().getAnnotationModeContextMenuConfig();
+        ContextMenuView menuView = new ContextMenuView(helper.getReaderView());
+        Map<String, List<ContextMenuConfig.ContextMenuActionItem>> annotationModeConfig = CPDFApplyConfigUtil.getInstance().getAnnotationModeContextMenuConfig(helper.getReaderView());
         List<ContextMenuConfig.ContextMenuActionItem> shapeContent = annotationModeConfig.get("shapeContent");
 
         if (shapeContent == null) {
@@ -55,6 +56,7 @@ public class CShapeContextMenuView implements ContextMenuShapeProvider {
                         styleManager.setDialogHeightCallback(styleDialogFragment, helper.getReaderView());
                         styleManager.setAnnotStyleFragmentListener(styleDialogFragment);
                         if (helper.getFragmentManager() != null) {
+                            CViewUtils.bindToolsTheme(styleDialogFragment, helper.getReaderView());
                             styleDialogFragment.show(helper.getFragmentManager(), "noteEditDialog");
                         }
                         helper.dismissContextMenu();
@@ -90,7 +92,7 @@ public class CShapeContextMenuView implements ContextMenuShapeProvider {
                         Map<String, Object> extraMap = new HashMap<>();
                         extraMap.put(CPDFCustomEventField.CUSTOM_EVENT_TYPE, CPDFCustomEventType.CONTEXT_MENU_ITEM_TAPPED);
                         extraMap.put(CPDFCustomEventField.ANNOTATION, annotImpl.onGetAnnotation());
-                        CPDFCustomEventCallbackHelper.getInstance().notifyClick(contextMenuActionItem.identifier, extraMap);
+                        CPDFCustomEventCallbackHelper.getInstance().notifyClick(helper.getReaderView(), contextMenuActionItem.identifier, extraMap);
                         helper.dismissContextMenu();
                     });
                     break;

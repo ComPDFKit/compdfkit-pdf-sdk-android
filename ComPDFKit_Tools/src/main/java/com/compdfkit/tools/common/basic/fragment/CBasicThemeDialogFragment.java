@@ -36,7 +36,7 @@ public abstract class CBasicThemeDialogFragment extends DialogFragment {
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
-        themedContext = new ContextThemeWrapper(getContext(), CViewUtils.getThemeStyle(getContext(), themeResId()));
+        themedContext = new ContextThemeWrapper(getContext(), CViewUtils.getThemeStyle(getContext(), themeResId(), CViewUtils.findToolsThemeId(this)));
         LayoutInflater themedInflater = inflater.cloneInContext(themedContext);
         View view = themedInflater.inflate(layoutId(), container, false);
         onCreateView(view);

@@ -45,6 +45,7 @@ public class CDigitalSignatureWidgetImpl extends CPDFSignatureWidgetImpl {
             signInfoDialog.setDocument(readerView.getPDFDocument());
             signInfoDialog.setPDFSignature(signature);
             if (fragmentActivity != null) {
+                CViewUtils.bindToolsTheme(signInfoDialog, readerView.getContext());
                 signInfoDialog.show(fragmentActivity.getSupportFragmentManager(), "signInfoDialog");
             }
             return;
@@ -67,6 +68,7 @@ public class CDigitalSignatureWidgetImpl extends CPDFSignatureWidgetImpl {
                     );
                     directoryDialog.setSelectFolderListener(dir -> signDocument(cpdfSignatureWidget, config, location, reason, certFilePath, certPassword, dir));
                     if (fragmentActivity != null) {
+                        CViewUtils.bindToolsTheme(directoryDialog, readerView.getContext());
                         directoryDialog.show(fragmentActivity.getSupportFragmentManager(), "selectFolderDialog");
                     }
                 } catch (Exception ignored) {
@@ -74,10 +76,12 @@ public class CDigitalSignatureWidgetImpl extends CPDFSignatureWidgetImpl {
                 dialog.dismiss();
             });
             if (fragmentActivity != null) {
+                CViewUtils.bindToolsTheme(previewDialog, readerView.getContext());
                 previewDialog.show(fragmentActivity.getSupportFragmentManager(), "digitalSignPreviewDialog");
             }
         });
         if (fragmentActivity != null) {
+            CViewUtils.bindToolsTheme(dialog, readerView.getContext());
             dialog.show(fragmentActivity.getSupportFragmentManager(), "styleDialog");
         }
     }

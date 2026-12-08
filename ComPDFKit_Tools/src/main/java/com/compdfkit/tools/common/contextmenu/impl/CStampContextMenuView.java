@@ -44,11 +44,11 @@ public class CStampContextMenuView implements ContextMenuStampProvider {
 
 
     private View createSignStampContentView(CPDFContextMenuHelper helper, CPDFPageView pageView, CPDFStampAnnotImpl stampAnnotImpl) {
-        ContextMenuView menuView = new ContextMenuView(pageView.getContext());
+        ContextMenuView menuView = new ContextMenuView(pageView);
 
         CPDFStampAnnotation annotation = (CPDFStampAnnotation) stampAnnotImpl.onGetAnnotation();
 
-        Map<String, List<ContextMenuConfig.ContextMenuActionItem>> viewModeConfig = CPDFApplyConfigUtil.getInstance().getAnnotationModeContextMenuConfig();
+        Map<String, List<ContextMenuConfig.ContextMenuActionItem>> viewModeConfig = CPDFApplyConfigUtil.getInstance().getAnnotationModeContextMenuConfig(helper.getReaderView());
         List<ContextMenuConfig.ContextMenuActionItem> signStampContent = viewModeConfig.get("signStampContent");
 
         if (signStampContent == null) {
@@ -86,7 +86,7 @@ public class CStampContextMenuView implements ContextMenuStampProvider {
                         Map<String, Object> extraMap = new HashMap<>();
                         extraMap.put(CPDFCustomEventField.CUSTOM_EVENT_TYPE, CPDFCustomEventType.CONTEXT_MENU_ITEM_TAPPED);
                         extraMap.put(CPDFCustomEventField.ANNOTATION, stampAnnotImpl.onGetAnnotation());
-                        CPDFCustomEventCallbackHelper.getInstance().notifyClick(contextMenuActionItem.identifier, extraMap);
+                        CPDFCustomEventCallbackHelper.getInstance().notifyClick(helper.getReaderView(), contextMenuActionItem.identifier, extraMap);
                         helper.dismissContextMenu();
                     });
                     break;
@@ -97,9 +97,9 @@ public class CStampContextMenuView implements ContextMenuStampProvider {
 
 
     private View createNormalStampContentView(CPDFContextMenuHelper helper, CPDFPageView pageView, CPDFStampAnnotImpl stampAnnotImpl) {
-        ContextMenuView menuView = new ContextMenuView(pageView.getContext());
+        ContextMenuView menuView = new ContextMenuView(pageView);
 
-        Map<String, List<ContextMenuConfig.ContextMenuActionItem>> annotationModeConfig = CPDFApplyConfigUtil.getInstance().getAnnotationModeContextMenuConfig();
+        Map<String, List<ContextMenuConfig.ContextMenuActionItem>> annotationModeConfig = CPDFApplyConfigUtil.getInstance().getAnnotationModeContextMenuConfig(helper.getReaderView());
         List<ContextMenuConfig.ContextMenuActionItem> stampContent = annotationModeConfig.get("stampContent");
 
         if (stampContent == null) {
@@ -145,7 +145,7 @@ public class CStampContextMenuView implements ContextMenuStampProvider {
                         Map<String, Object> extraMap = new HashMap<>();
                         extraMap.put(CPDFCustomEventField.CUSTOM_EVENT_TYPE, CPDFCustomEventType.CONTEXT_MENU_ITEM_TAPPED);
                         extraMap.put("annotation", stampAnnotImpl.onGetAnnotation());
-                        CPDFCustomEventCallbackHelper.getInstance().notifyClick(contextMenuActionItem.identifier, extraMap);
+                        CPDFCustomEventCallbackHelper.getInstance().notifyClick(helper.getReaderView(), contextMenuActionItem.identifier, extraMap);
                         helper.dismissContextMenu();
                     });
                     break;

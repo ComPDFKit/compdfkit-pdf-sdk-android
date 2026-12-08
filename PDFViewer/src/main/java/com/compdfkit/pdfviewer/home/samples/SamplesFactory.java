@@ -45,7 +45,7 @@ public class SamplesFactory {
                 compressSamples.setPDFFile(filePath, uri, null);
                 return compressSamples;
             default:
-                // Viewer、Annotations、Forms、Signatures、DocumentEditor、ContentEditor
+                // Viewer, Annotations, Forms, Signatures, DocumentEditor, ContentEditor
                 // open pdf activity show pdf file
                 OpenPDFSamplesImpl openPDFSamples = new OpenPDFSamplesImpl(fragment, funType);
                 openPDFSamples.setPDFFile(filePath, uri, null);

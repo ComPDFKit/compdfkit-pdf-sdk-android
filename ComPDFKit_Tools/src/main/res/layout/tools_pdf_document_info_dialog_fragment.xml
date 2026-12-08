@@ -171,7 +171,7 @@
                     style="@style/tools_document_info_subTitle"
                     app:layout_constraintStart_toEndOf="@id/tv_pdf_info_keywords_title"
                     app:layout_constraintTop_toTopOf="parent"
-                    tools:text="PDF、Word、Excel" />
+                    tools:text="PDF, Word, Excel" />
             </androidx.constraintlayout.widget.ConstraintLayout>
 
 

@@ -279,7 +279,7 @@ public class CToolbarController {
        // Construct the popup only once we know it will actually be shown;
        // a stray menuWindow that was new'd-then-skipped would leak an
        // un-displayed instance and confuse onDestroy cleanup.
-       fragment.menuWindow = new CPopupMenuWindow(fragment.getContext());
+       fragment.menuWindow = new CPopupMenuWindow(fragment.pdfToolBar.getContext());
        anchorView.setSelected(true);
        fragment.pdfToolBar.setMoreMenuActions(fragment, ctx.getConfiguration().toolbarConfig);
        fragment.menuWindow.setOnDismissListener(() -> anchorView.setSelected(false));

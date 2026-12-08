@@ -44,9 +44,9 @@ public class CLinkContextMenuView implements ContextMenuLinkProvider {
 
     @Override
     public View createLinkContentView(CPDFContextMenuHelper helper, CPDFPageView pageView, CPDFLinkAnnotImpl linkAnnotImpl) {
-        ContextMenuView menuView = new ContextMenuView(pageView.getContext());
+        ContextMenuView menuView = new ContextMenuView(pageView);
 
-        Map<String, List<ContextMenuConfig.ContextMenuActionItem>> annotationModeConfig = CPDFApplyConfigUtil.getInstance().getAnnotationModeContextMenuConfig();
+        Map<String, List<ContextMenuConfig.ContextMenuActionItem>> annotationModeConfig = CPDFApplyConfigUtil.getInstance().getAnnotationModeContextMenuConfig(helper.getReaderView());
         List<ContextMenuConfig.ContextMenuActionItem> linkContent = annotationModeConfig.get("linkContent");
 
         if (linkContent == null) {
@@ -72,7 +72,7 @@ public class CLinkContextMenuView implements ContextMenuLinkProvider {
                         Map<String, Object> extraMap = new HashMap<>();
                         extraMap.put(CPDFCustomEventField.CUSTOM_EVENT_TYPE, CPDFCustomEventType.CONTEXT_MENU_ITEM_TAPPED);
                         extraMap.put(CPDFCustomEventField.ANNOTATION, linkAnnotImpl.onGetAnnotation());
-                        CPDFCustomEventCallbackHelper.getInstance().notifyClick(contextMenuActionItem.identifier, extraMap);
+                        CPDFCustomEventCallbackHelper.getInstance().notifyClick(helper.getReaderView(), contextMenuActionItem.identifier, extraMap);
                         helper.dismissContextMenu();
                     });
                     break;
@@ -148,6 +148,7 @@ public class CLinkContextMenuView implements ContextMenuLinkProvider {
         });
         FragmentActivity fragmentActivity = CViewUtils.getFragmentActivity(readerView.getContext());
         if (fragmentActivity != null) {
+            CViewUtils.bindToolsTheme(linkStyleDialogFragment, readerView.getContext());
             linkStyleDialogFragment.show(fragmentActivity.getSupportFragmentManager(), "linkDialog");
         }
     }

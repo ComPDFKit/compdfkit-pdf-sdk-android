@@ -1,0 +1,59 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R 5 0 R] /Count 2 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 7 0 R >> >> /Contents 4 0 R >>
+endobj
+4 0 obj
+<< /Length 144 >>
+stream
+BT
+/F1 18 Tf
+72 700 Td
+24 TL
+(Quarterly Report) Tj T*
+(Revenue: 1,200 units.) Tj T*
+(Costs: 800 units.) Tj T*
+(Two pages in this file.) Tj T*
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 7 0 R >> >> /Contents 6 0 R >>
+endobj
+6 0 obj
+<< /Length 121 >>
+stream
+BT
+/F1 18 Tf
+72 700 Td
+24 TL
+(Appendix) Tj T*
+(Both files share this page.) Tj T*
+(New file adds one more page.) Tj T*
+ET
+endstream
+endobj
+7 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+xref
+0 8
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000127 00000 n 
+0000000253 00000 n 
+0000000448 00000 n 
+0000000574 00000 n 
+0000000746 00000 n 
+trailer
+<< /Size 8 /Root 1 0 R >>
+startxref
+843
+%%EOF

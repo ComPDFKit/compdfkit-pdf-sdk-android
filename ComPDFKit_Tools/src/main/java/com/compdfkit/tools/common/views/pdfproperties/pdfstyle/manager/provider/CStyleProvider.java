@@ -25,12 +25,12 @@ public interface CStyleProvider {
     public CAnnotStyle getStyle(CStyleType type);
 
     default public String getAnnotStyleFontName(CAnnotStyle annotStyle){
-        CLog.e("ComPDFKit", "Type：" + annotStyle.getType().name() +" Update PsName：" + annotStyle.getExternFontName());
+        CLog.e("ComPDFKit", "Type: " + annotStyle.getType().name() + " Update PsName: " + annotStyle.getExternFontName());
         return annotStyle.getExternFontName();
     }
 
     default public void updateAnnotStyleFont(CAnnotStyle annotStyle, String attrFontName){
-        CLog.e("ComPDFKit", "Type：" + annotStyle.getType().name() +" get PsName：" + attrFontName);
+        CLog.e("ComPDFKit", "Type: " + annotStyle.getType().name() + " get PsName: " + attrFontName);
         annotStyle.setExternFontName(attrFontName);
     }
 }

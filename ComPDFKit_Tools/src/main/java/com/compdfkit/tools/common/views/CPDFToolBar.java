@@ -122,6 +122,7 @@ public class CPDFToolBar extends FrameLayout {
                 fragment.setSwitchModeListener(previewModeChangeListener);
                 FragmentActivity activity = CViewUtils.getFragmentActivity(getContext());
                 if (activity != null && !activity.isFinishing()) {
+                    CViewUtils.bindToolsTheme(fragment, getContext());
                     fragment.show(activity.getSupportFragmentManager(), TAG_MODE_SWITCH_DIALOG);
                 }
             }
@@ -244,16 +245,16 @@ public class CPDFToolBar extends FrameLayout {
                     clickListener = CPDFToolBarMenuHelper.getDefaultClickListener(fragment, item.action);
                 }
                 ActionConfig config = CPDFToolBarMenuHelper.getCustomMenuActionConfig(
-                        fragment.getContext(), item,
+                        getContext(), item,
                         clickListener
                 );
-                View view = CPDFToolBarMenuHelper.getMoreAction(fragment.getContext(), fragment.menuWindow, config);
+                View view = CPDFToolBarMenuHelper.getMoreAction(getContext(), fragment.menuWindow, config);
                 fragment.menuWindow.addItem(view);
             }
         } else if (toolbarConfig.availableMenus != null) {
             for (ToolBarAction action : toolbarConfig.availableMenus) {
                 ActionConfig config = CPDFToolBarMenuHelper.getDefaultMenuActionConfig(fragment, action);
-                View view = CPDFToolBarMenuHelper.getMoreAction(fragment.getContext(), fragment.menuWindow, config);
+                View view = CPDFToolBarMenuHelper.getMoreAction(getContext(), fragment.menuWindow, config);
                 fragment.menuWindow.addItem(view);
             }
         }
@@ -264,10 +265,10 @@ public class CPDFToolBar extends FrameLayout {
         if (customToolbarItems == null || fragment.menuWindow == null) return;
         for (CustomToolbarItem item : customToolbarItems) {
             ActionConfig config = CPDFToolBarMenuHelper.getCustomMenuActionConfig(
-                    fragment.getContext(), item,
+                    getContext(), item,
                     v -> notifyCustomItemClick(item.identifier)
             );
-            View view = CPDFToolBarMenuHelper.getMoreAction(fragment.getContext(), fragment.menuWindow, config);
+            View view = CPDFToolBarMenuHelper.getMoreAction(getContext(), fragment.menuWindow, config);
             fragment.menuWindow.addItem(view);
         }
     }
@@ -280,7 +281,7 @@ public class CPDFToolBar extends FrameLayout {
         if (actions == null || actions.isEmpty()) return;
         for (ToolBarAction action : actions) {
             ActionConfig config = CPDFToolBarMenuHelper.getDefaultMenuActionConfig(fragment, action);
-            View v = CPDFToolBarMenuHelper.getToolbarMainAction(fragment.getContext(), config);
+            View v = CPDFToolBarMenuHelper.getToolbarMainAction(getContext(), config);
             container.addView(v);
         }
         container.setVisibility(VISIBLE);
@@ -300,10 +301,10 @@ public class CPDFToolBar extends FrameLayout {
                 clickListener = CPDFToolBarMenuHelper.getDefaultClickListener(fragment, item.action);
             }
             ActionConfig config = CPDFToolBarMenuHelper.getCustomMenuActionConfig(
-                    fragment.getContext(), item,
+                    getContext(), item,
                     clickListener
             );
-            View v = CPDFToolBarMenuHelper.getToolbarMainAction(fragment.getContext(), config);
+            View v = CPDFToolBarMenuHelper.getToolbarMainAction(getContext(), config);
             container.addView(v);
         }
         container.setVisibility(VISIBLE);
@@ -312,7 +313,7 @@ public class CPDFToolBar extends FrameLayout {
     private void notifyCustomItemClick(@Nullable String identifier) {
         Map<String, Object> extraMap = new HashMap<>();
         extraMap.put(CPDFCustomEventField.CUSTOM_EVENT_TYPE, CPDFCustomEventType.TOOLBAR_ITEM_TAPPED);
-        CPDFCustomEventCallbackHelper.getInstance().notifyClick(identifier, extraMap);
+        CPDFCustomEventCallbackHelper.getInstance().notifyClick(this, identifier, extraMap);
     }
 
     public void setPreviewModeChangeListener(CModeSwitchDialogFragment.OnPreviewModeChangeListener changeListener) {

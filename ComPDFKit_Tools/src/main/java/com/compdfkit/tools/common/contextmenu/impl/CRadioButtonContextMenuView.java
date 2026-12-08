@@ -20,6 +20,7 @@ import com.compdfkit.tools.common.pdf.config.ContextMenuConfig;
 import com.compdfkit.tools.common.utils.customevent.CPDFCustomEventCallbackHelper;
 import com.compdfkit.tools.common.utils.customevent.CPDFCustomEventField;
 import com.compdfkit.tools.common.utils.customevent.CPDFCustomEventType;
+import com.compdfkit.tools.common.utils.viewutils.CViewUtils;
 import com.compdfkit.tools.common.views.pdfproperties.pdfstyle.CAnnotStyle;
 import com.compdfkit.tools.common.views.pdfproperties.pdfstyle.CStyleDialogFragment;
 import com.compdfkit.tools.common.views.pdfproperties.pdfstyle.CStyleType;
@@ -35,8 +36,8 @@ public class CRadioButtonContextMenuView implements ContextMenuRadioButtonProvid
 
     @Override
     public View createRadioButtonContentView(CPDFContextMenuHelper helper, CPDFPageView pageView, CPDFRadiobuttonWidgetImpl radiobuttonWidgetImpl) {
-        ContextMenuView menuView = new ContextMenuView(pageView.getContext());
-        Map<String, List<ContextMenuConfig.ContextMenuActionItem>> formModeConfig = CPDFApplyConfigUtil.getInstance().getFormsModeContextMenuConfig();
+        ContextMenuView menuView = new ContextMenuView(pageView);
+        Map<String, List<ContextMenuConfig.ContextMenuActionItem>> formModeConfig = CPDFApplyConfigUtil.getInstance().getFormsModeContextMenuConfig(helper.getReaderView());
         List<ContextMenuConfig.ContextMenuActionItem> radioButtonContent = formModeConfig.get("radioButton");
         if (radioButtonContent == null) {
             return menuView;
@@ -50,6 +51,7 @@ public class CRadioButtonContextMenuView implements ContextMenuRadioButtonProvid
                         CStyleDialogFragment styleDialogFragment = CStyleDialogFragment.newInstance(style);
                         styleManager.setAnnotStyleFragmentListener(styleDialogFragment);
                         styleManager.setDialogHeightCallback(styleDialogFragment, helper.getReaderView());
+                        CViewUtils.bindToolsTheme(styleDialogFragment, helper.getReaderView());
                         styleDialogFragment.show(helper.getFragmentManager());
                         helper.dismissContextMenu();
                     });
@@ -65,7 +67,7 @@ public class CRadioButtonContextMenuView implements ContextMenuRadioButtonProvid
                         Map<String, Object> extraMap = new java.util.HashMap<>();
                         extraMap.put(CPDFCustomEventField.CUSTOM_EVENT_TYPE, CPDFCustomEventType.CONTEXT_MENU_ITEM_TAPPED);
                         extraMap.put(CPDFCustomEventField.WIDGET, radiobuttonWidgetImpl.onGetAnnotation());
-                        CPDFCustomEventCallbackHelper.getInstance().notifyClick(contextMenuActionItem.identifier, extraMap);
+                        CPDFCustomEventCallbackHelper.getInstance().notifyClick(helper.getReaderView(), contextMenuActionItem.identifier, extraMap);
                         helper.dismissContextMenu();
                     });
                     break;

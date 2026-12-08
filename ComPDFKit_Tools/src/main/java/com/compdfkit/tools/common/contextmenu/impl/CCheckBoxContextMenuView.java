@@ -20,6 +20,7 @@ import com.compdfkit.tools.common.pdf.config.ContextMenuConfig;
 import com.compdfkit.tools.common.utils.customevent.CPDFCustomEventCallbackHelper;
 import com.compdfkit.tools.common.utils.customevent.CPDFCustomEventField;
 import com.compdfkit.tools.common.utils.customevent.CPDFCustomEventType;
+import com.compdfkit.tools.common.utils.viewutils.CViewUtils;
 import com.compdfkit.tools.common.views.pdfproperties.pdfstyle.CAnnotStyle;
 import com.compdfkit.tools.common.views.pdfproperties.pdfstyle.CStyleDialogFragment;
 import com.compdfkit.tools.common.views.pdfproperties.pdfstyle.CStyleType;
@@ -35,8 +36,8 @@ public class CCheckBoxContextMenuView implements ContextMenuCheckBoxProvider {
 
     @Override
     public View createCheckBoxContentView(CPDFContextMenuHelper helper, CPDFPageView pageView, CPDFCheckboxWidgetImpl checkboxWidgetImpl) {
-        ContextMenuView menuView = new ContextMenuView(pageView.getContext());
-        Map<String, List<ContextMenuConfig.ContextMenuActionItem>> formModeConfig = CPDFApplyConfigUtil.getInstance().getFormsModeContextMenuConfig();
+        ContextMenuView menuView = new ContextMenuView(pageView);
+        Map<String, List<ContextMenuConfig.ContextMenuActionItem>> formModeConfig = CPDFApplyConfigUtil.getInstance().getFormsModeContextMenuConfig(helper.getReaderView());
         List<ContextMenuConfig.ContextMenuActionItem> checkBoxContent = formModeConfig.get("checkBox");
 
         if (checkBoxContent == null) {
@@ -51,6 +52,7 @@ public class CCheckBoxContextMenuView implements ContextMenuCheckBoxProvider {
                         CStyleDialogFragment styleDialogFragment = CStyleDialogFragment.newInstance(style);
                         styleManager.setAnnotStyleFragmentListener(styleDialogFragment);
                         styleManager.setDialogHeightCallback(styleDialogFragment, helper.getReaderView());
+                        CViewUtils.bindToolsTheme(styleDialogFragment, helper.getReaderView());
                         styleDialogFragment.show(helper.getFragmentManager());
                         helper.dismissContextMenu();
                     });
@@ -66,7 +68,7 @@ public class CCheckBoxContextMenuView implements ContextMenuCheckBoxProvider {
                         Map<String, Object> extraMap = new java.util.HashMap<>();
                         extraMap.put(CPDFCustomEventField.CUSTOM_EVENT_TYPE, CPDFCustomEventType.CONTEXT_MENU_ITEM_TAPPED);
                         extraMap.put(CPDFCustomEventField.WIDGET, checkboxWidgetImpl.onGetAnnotation());
-                        CPDFCustomEventCallbackHelper.getInstance().notifyClick(contextMenuActionItem.identifier, extraMap);
+                        CPDFCustomEventCallbackHelper.getInstance().notifyClick(helper.getReaderView(), contextMenuActionItem.identifier, extraMap);
                         helper.dismissContextMenu();
                     });
                     break;

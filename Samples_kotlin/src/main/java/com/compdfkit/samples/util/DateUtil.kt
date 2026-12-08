@@ -14,9 +14,9 @@ import java.util.Date
 
 object DateUtil {
 
-    fun transformPDFDate(inputDate: String): String {
+    fun transformPDFDate(inputDate: String?): String {
         return try {
-            if (TextUtils.isEmpty(inputDate) || inputDate.length < 16) {
+            if (inputDate == null || TextUtils.isEmpty(inputDate) || inputDate.length < 16) {
                 return ""
             }
             val year = inputDate.substring(2, 6)
@@ -27,7 +27,7 @@ object DateUtil {
             val second = inputDate.substring(14, 16)
             "$year-$month-$day $hour:$minute:$second"
         } catch (e: Exception) {
-            inputDate
+            inputDate ?: ""
         }
     }
 

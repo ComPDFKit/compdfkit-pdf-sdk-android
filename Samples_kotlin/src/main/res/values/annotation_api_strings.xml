@@ -1,0 +1,40 @@
+<resources>
+    <string name="annotation_sharing_title">Cross-page Annotation Sharing</string>
+    <string name="annotation_sharing_desc">Share a stamp from page 1 to page 2 and copy it independently to page 3. Verify which changes propagate, then preview the PDFs before and after removing page 2’s reference.</string>
+    <string name="annotation_sharing_before">Before removing the reference</string>
+    <string name="annotation_sharing_after">After removing the reference</string>
+    <string name="annotation_sharing_before_hint">Pages 1 and 2 share a stamp. Page 3 has an independent copy. Scroll vertically to browse pages.</string>
+    <string name="annotation_sharing_after_hint">Page 2 is empty. Pages 1 and 3 keep their stamps. Scroll vertically to browse pages.</string>
+    <string name="annotation_sharing_preview_not_ready">Run the sample successfully to generate both PDFs.</string>
+    <string name="annotation_sharing_before_saved">Saved the PDF before removing the shared reference.</string>
+    <string name="annotation_sharing_before_verified">Verified the reopened PDF retains the shared stamp on pages 1 and 2 and the independent copy on page 3.</string>
+    <string-array name="annotation_sharing_preview_options">
+        <item>@string/annotation_sharing_before</item>
+        <item>@string/annotation_sharing_after</item>
+    </string-array>
+    <string name="annotation_data_flags_title">Annotation Data and Flags</string>
+    <string name="annotation_data_flags_desc">Store a business status as JSON and add or remove LockedContents without clearing Print or any other flag. Save and reopen the PDF to verify persistence.</string>
+    <string name="annotation_sample_document_created">Created a blank document.</string>
+    <string name="annotation_sample_page_created">Created a blank page.</string>
+    <string name="annotation_sample_stamp_created">Added a stamp annotation.</string>
+    <string name="annotation_sample_appearance_created">Generated the stamp appearance.</string>
+    <string name="annotation_sample_json_written">Wrote annotation JSON.</string>
+    <string name="annotation_sample_reference_added">Added the same stamp to page 2 as a shared reference.</string>
+    <string name="annotation_sample_copy_created">Created an independent copy on page 3.</string>
+    <string name="annotation_sample_shared_only">Verified page 1’s edit reached page 2 but not page 3.</string>
+    <string name="annotation_sample_copy_only">Verified an edit on page 3 did not affect either shared reference.</string>
+    <string name="annotation_sample_reference_removed">Removed only page 2’s reference; pages 1 and 3 kept their stamps.</string>
+    <string name="annotation_sample_print_set">Set the Print flag.</string>
+    <string name="annotation_sample_flag_added">Added LockedContents without changing other flags.</string>
+    <string name="annotation_sample_flag_removed">Removed LockedContents without changing other flags.</string>
+    <string name="annotation_sample_flag_final">Enabled LockedContents for the saved PDF.</string>
+    <string name="annotation_sample_directory_ready">Prepared the output directory.</string>
+    <string name="annotation_sample_saved">Saved the output PDF.</string>
+    <string name="annotation_sample_reopened">Reopened the output PDF.</string>
+    <string name="annotation_sample_one_annotation">Verified the page has exactly one annotation.</string>
+    <string name="annotation_sample_three_pages">Verified the reopened PDF has three pages.</string>
+    <string name="annotation_sample_sharing_round_trip">Verified saved stamp data on pages 1 and 3 and no stamp on page 2.</string>
+    <string name="annotation_sample_json_round_trip">Verified the saved JSON status.</string>
+    <string name="annotation_sample_flags_round_trip">Verified the saved annotation flags.</string>
+    <string name="annotation_sample_failed">Sample stopped: %1$s</string>
+</resources>

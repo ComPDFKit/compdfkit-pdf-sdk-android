@@ -21,6 +21,7 @@ import android.graphics.Rect;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.os.Build;
+import android.os.Bundle;
 import android.util.DisplayMetrics;
 import android.util.TypedValue;
 import android.view.ContextThemeWrapper;
@@ -31,12 +32,15 @@ import android.widget.EditText;
 
 import androidx.annotation.IntRange;
 import androidx.annotation.Nullable;
+import androidx.annotation.StyleRes;
 import androidx.appcompat.content.res.AppCompatResources;
 import androidx.core.content.ContextCompat;
 import androidx.core.view.ViewCompat;
+import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentActivity;
 
 import com.compdfkit.tools.common.pdf.CPDFApplyConfigUtil;
+import com.compdfkit.tools.common.pdf.CPDFInstanceContext;
 import com.google.android.material.shape.MaterialShapeDrawable;
 
 public class CViewUtils {
@@ -184,7 +188,33 @@ public class CViewUtils {
         }
     }
 
+    /**
+     * Fragment argument holding the ComPDFKit theme of the document view a dialog belongs to.
+     */
+    public static final String EXTRA_TOOLS_THEME_ID = "compdfkit_tools_theme_id";
+
     public static int getThemeStyle(Context context, int themeResId){
+        return getThemeStyle(context, themeResId, 0);
+    }
+
+    /**
+     * @param preferredThemeId theme of the owning document view, or 0 when unknown.
+     */
+    public static int getThemeStyle(Context context, int themeResId, @StyleRes int preferredThemeId){
+        if (preferredThemeId != 0) {
+            // UI bound to a document view resolves like that view's own layout: the document
+            // theme is layered over the host theme (see CToolsThemeContext), so two documents
+            // with different themes in one Activity each get their own dialog style. This also
+            // gives non-ComPDFKit hosts (Flutter, React Native) the configured SDK theme.
+            Resources.Theme layered = context.getResources().newTheme();
+            layered.setTo(context.getTheme());
+            layered.applyStyle(preferredThemeId, true);
+            int styleId = CViewUtils.getThemeAttrResourceId(layered, themeResId);
+            if (styleId != 0) {
+                return styleId;
+            }
+        }
+
         // Prefer the host Activity's active theme only when it is a ComPDFKit theme.
         // This preserves day/night resource resolution and customized ComPDFKit themes
         // for standalone integrations such as PDFViewer.
@@ -196,9 +226,11 @@ public class CViewUtils {
             }
         }
 
-        // Other hosts (Flutter, React Native, plain AppCompat apps) may still resolve
-        // standard attributes such as dialogTheme, so use the configured SDK theme.
-        int themeId = CPDFApplyConfigUtil.getInstance().getGlobalThemeId();
+        // Other hosts (Flutter, React Native, plain AppCompat apps) may still resolve standard
+        // attributes such as dialogTheme, so use the theme of the document view this UI belongs
+        // to; the configured SDK theme remains the fallback for UI that cannot be traced to a
+        // document view.
+        int themeId = resolveToolsThemeId(context, preferredThemeId);
         Resources.Theme mTheme = context.getResources().newTheme();
         mTheme.applyStyle(themeId, true);
         return CViewUtils.getThemeAttrResourceId(mTheme, themeResId);
@@ -210,10 +242,83 @@ public class CViewUtils {
     }
 
     public static LayoutInflater getThemeLayoutInflater(Context context){
-        int themeId = CPDFApplyConfigUtil.getInstance().getGlobalThemeId();
+        int themeId = resolveToolsThemeId(context, 0);
         Context wrapper = new ContextThemeWrapper(context, themeId);
         LayoutInflater themedInflater = LayoutInflater.from(context).cloneInContext(wrapper);
         return themedInflater;
+    }
+
+    @SuppressWarnings("deprecation")
+    private static int resolveToolsThemeId(Context context, @StyleRes int preferredThemeId) {
+        if (preferredThemeId != 0) {
+            return preferredThemeId;
+        }
+        int contextThemeId = CToolsThemeContext.find(context);
+        if (contextThemeId != 0) {
+            return contextThemeId;
+        }
+        return CPDFApplyConfigUtil.getInstance().getGlobalThemeId();
+    }
+
+    /**
+     * Theme of the document view {@code fragment} belongs to: its {@link #EXTRA_TOOLS_THEME_ID}
+     * argument, or that of the nearest parent fragment carrying one or hosting a document view.
+     *
+     * @return the theme, or 0 when unknown.
+     */
+    @StyleRes
+    public static int findToolsThemeId(@Nullable Fragment fragment) {
+        Fragment current = fragment;
+        while (current != null) {
+            Bundle args = current.getArguments();
+            if (args != null && args.getInt(EXTRA_TOOLS_THEME_ID, 0) != 0) {
+                return args.getInt(EXTRA_TOOLS_THEME_ID);
+            }
+            CPDFInstanceContext instanceContext = CPDFInstanceContext.get(current.getView());
+            if (instanceContext != null && instanceContext.getThemeId() != 0) {
+                return instanceContext.getThemeId();
+            }
+            current = current.getParentFragment();
+        }
+        return 0;
+    }
+
+    /**
+     * Gives {@code target} (typically a dialog shown on the Activity) the theme of the document
+     * view that owns {@code source}. Must be called before the fragment is shown.
+     */
+    public static void bindToolsTheme(@Nullable Fragment target, @Nullable View source) {
+        CPDFInstanceContext instanceContext = CPDFInstanceContext.get(source);
+        int themeId = instanceContext != null ? instanceContext.getThemeId() : 0;
+        if (themeId == 0) {
+            themeId = source != null ? CToolsThemeContext.find(source.getContext()) : 0;
+        }
+        putToolsThemeId(target, themeId);
+    }
+
+    /**
+     * Same as {@link #bindToolsTheme(Fragment, View)}, for callers that only have the context of
+     * a view inside the document view (for example {@code readerView.getContext()}).
+     */
+    public static void bindToolsTheme(@Nullable Fragment target, @Nullable Context source) {
+        putToolsThemeId(target, CToolsThemeContext.find(source));
+    }
+
+    /**
+     * Same as {@link #bindToolsTheme(Fragment, View)}, for dialogs opened from a fragment that
+     * belongs to a document view (for example a BOTA page).
+     */
+    public static void bindToolsTheme(@Nullable Fragment target, @Nullable Fragment source) {
+        putToolsThemeId(target, findToolsThemeId(source));
+    }
+
+    private static void putToolsThemeId(@Nullable Fragment target, @StyleRes int themeId) {
+        if (target == null || themeId == 0) {
+            return;
+        }
+        Bundle args = target.getArguments() != null ? target.getArguments() : new Bundle();
+        args.putInt(EXTRA_TOOLS_THEME_ID, themeId);
+        target.setArguments(args);
     }
 
     public static boolean isInDesktopWindowMode(FragmentActivity activity) {

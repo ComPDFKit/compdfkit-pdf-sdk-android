@@ -38,18 +38,13 @@ android {
         buildConfig true
     }
 
-    testOptions {
-        unitTests.returnDefaultValues = true
-    }
 }
 
 dependencies {
 
     api fileTree(include: ['*.jar'], dir: 'libs')
-    testImplementation 'junit:junit:4.13.2'
-    testImplementation 'org.robolectric:robolectric:4.11.1'
-    api project(path:':ComPDFKit_Repo:compdfkit')
-    api project(path:':ComPDFKit_Repo:compdfkit-ui')
+    api "com.compdf:compdfkit:${rootProject.ext.sdk.COMPDFKIT_SDK_VERSION}"
+    api "com.compdf:compdfkit-ui:${rootProject.ext.sdk.COMPDFKIT_SDK_VERSION}"
     api 'com.github.bumptech.glide:glide:4.15.1'
     annotationProcessor 'com.github.bumptech.glide:compiler:4.15.1'
     api "androidx.print:print:1.0.0"

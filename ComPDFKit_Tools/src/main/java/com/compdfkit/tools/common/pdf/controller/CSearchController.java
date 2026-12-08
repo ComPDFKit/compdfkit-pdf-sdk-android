@@ -60,7 +60,7 @@ public class CSearchController {
         fragment.pdfToolBar.setVisibility(View.GONE);
         CSearchReplaceToolbar.ViewType viewType = pdfView.getCPdfReaderView().getViewMode() == CPDFReaderView.ViewMode.PDFEDIT
                 ? CSearchReplaceToolbar.ViewType.SearchReplace : CSearchReplaceToolbar.ViewType.Search;
-        fragment.onBackPressedCallback.setEnabled(true);
+        fragment.updateBackPressedCallback(true);
         fragment.pdfSearchToolBarView.setViewType(viewType);
         fragment.pdfSearchToolBarView.setVisibility(VISIBLE);
         fragment.pdfSearchToolBarView.showKeyboard();

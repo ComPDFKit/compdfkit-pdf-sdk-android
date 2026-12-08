@@ -21,6 +21,8 @@ import com.compdfkit.core.annotation.CPDFHighlightAnnotation
 import com.compdfkit.core.annotation.CPDFInkAnnotation
 import com.compdfkit.core.annotation.CPDFLineAnnotation
 import com.compdfkit.core.annotation.CPDFLinkAnnotation
+import com.compdfkit.core.annotation.CPDFPolygonAnnotation
+import com.compdfkit.core.annotation.CPDFPolylineAnnotation
 import com.compdfkit.core.annotation.CPDFSoundAnnotation
 import com.compdfkit.core.annotation.CPDFSquareAnnotation
 import com.compdfkit.core.annotation.CPDFStampAnnotation
@@ -92,6 +94,19 @@ class AnnotationTest : PDFSamples() {
         //------------------------------------------
         //Samples 9 : add stamp annotation
         addStamp(document)
+
+        //------------------------------------------
+        //Samples 10 : add polygon annotation
+        addPolygonShape(document)
+
+        //------------------------------------------
+        //Samples 11 : add polyline annotation
+        addPolylineShape(document)
+
+        //------------------------------------------
+        //Samples 12 : add callout freetext annotation
+        addCalloutFreeText(document)
+
         val file = File(outputDir(), "AnnotationTest/CreateAnnotationTest.pdf")
         saveSamplePDF(document, file, true)
         outputListener!!.println("Done.")
@@ -99,11 +114,15 @@ class AnnotationTest : PDFSamples() {
         printDividingLine()
 
         //------------------------------------------
-        //Samples 10 : print annotation list info
+        //Samples 13 : reopen and verify polygon, polyline and callout
+        verifyPolygonAndCallout()
+
+        //------------------------------------------
+        //Samples 14 : print annotation list info
         printAnnotationList()
 
         //------------------------------------------
-        //Samples 11 : delete annotation
+        //Samples 15 : delete annotation
         deleteAnnotation()
         printFooter()
     }
@@ -510,13 +529,139 @@ class AnnotationTest : PDFSamples() {
         }
     }
 
+    /**
+     * Samples 10 : add polygon annotation
+     * Vertices are given in the same top-left coordinate space as the other samples and converted
+     * to PDF page coordinates before they are written.
+     *
+     * @param document
+     */
+    private fun addPolygonShape(document: CPDFDocument) {
+        val page3 = document.pageAtIndex(2)
+        val vertices = convertPoints(page3, POLYGON_POINTS)
+        (page3.addAnnot(CPDFAnnotation.Type.POLYGON) as CPDFPolygonAnnotation).apply {
+            setVertices(vertices)
+            rect = getBoundingRect(vertices, 10f)
+            borderColor = Color.parseColor("#3863F1")
+            borderAlpha = 255
+            borderStyle = CPDFBorderStyle(CPDFBorderStyle.Style.Border_Solid, 3f, floatArrayOf(8.0f, 0f))
+            borderWidth = 3f
+            fillColor = Color.parseColor("#31BC98")
+            // 50% fill opacity
+            fillAlpha = 127
+            updateAp()
+        }
+        outputListener?.println("Added a polygon with ${vertices.size} vertices on page 3.")
+    }
+
+    /**
+     * Samples 11 : add polyline annotation
+     *
+     * @param document
+     */
+    private fun addPolylineShape(document: CPDFDocument) {
+        val page3 = document.pageAtIndex(2)
+        val vertices = convertPoints(page3, POLYLINE_POINTS)
+        (page3.addAnnot(CPDFAnnotation.Type.POLYLINE) as CPDFPolylineAnnotation).apply {
+            setVertices(vertices)
+            rect = getBoundingRect(vertices, 10f)
+            borderColor = Color.RED
+            borderAlpha = 255
+            borderWidth = 3f
+            updateAp()
+        }
+        outputListener?.println("Added a polyline with ${vertices.size} vertices on page 3.")
+    }
+
+    /**
+     * Samples 12 : add callout freetext annotation
+     * A callout is a FreeText annotation whose intent is FreeTextCallout. The leader line has
+     * two or three points (start, optional knee, end); the annotation rect must contain both the
+     * text box and the leader line, and the RD insets describe where the text box sits in it.
+     *
+     * @param document
+     */
+    private fun addCalloutFreeText(document: CPDFDocument) {
+        val page3 = document.pageAtIndex(2)
+        // Text box (380, 420) - (540, 480); leader line from (330, 560) to the left edge of the box.
+        val textBox = RectF(380f, 420f, 540f, 480f)
+        val annotRect = RectF(320f, 410f, 550f, 570f)
+        (page3.addAnnot(CPDFAnnotation.Type.FREETEXT) as CPDFFreetextAnnotation).apply {
+            setContentAndRect("ComPDFKit callout", getConvertRect(page3, annotRect))
+            freetextDa = CPDFTextAttribute(CPDFTextAttribute.FontNameHelper.obtainFontName(
+                    CPDFTextAttribute.FontNameHelper.FontType.Helvetica, false, false), 12f, Color.BLACK)
+            freetextAlignment = CPDFFreetextAnnotation.Alignment.ALIGNMENT_LEFT
+            freetextIntention = CPDFFreetextAnnotation.Intention.FREE_TEXT_CALLOUT
+            freetextCallout = convertPoints(page3, CALLOUT_POINTS)
+            freetextLineEnding = CPDFLineAnnotation.LineType.LINETYPE_ARROW
+            // RD insets: distance from each side of the annotation rect to the text box
+            freetextRectDiff = RectF(textBox.left - annotRect.left, textBox.top - annotRect.top,
+                    annotRect.right - textBox.right, annotRect.bottom - textBox.bottom)
+            updateAp()
+        }
+        outputListener?.println("Added a callout freetext with ${CALLOUT_POINTS.size} leader points on page 3.")
+    }
+
+    /**
+     * Samples 13 : reopen the saved document and verify polygon, polyline and callout
+     */
+    private fun verifyPolygonAndCallout() {
+        val sampleFile = File(outputDir(), "AnnotationTest/CreateAnnotationTest.pdf")
+        val document = CPDFDocument(context())
+        document.open(sampleFile.absolutePath)
+        var polygon: CPDFPolygonAnnotation? = null
+        var polyline: CPDFPolylineAnnotation? = null
+        var callout: CPDFFreetextAnnotation? = null
+        for (i in 0 until document.pageCount) {
+            val annotations = document.pageAtIndex(i).annotations ?: continue
+            for (annotation in annotations) {
+                if (polygon == null && annotation is CPDFPolygonAnnotation) {
+                    polygon = annotation
+                } else if (polyline == null && annotation is CPDFPolylineAnnotation) {
+                    polyline = annotation
+                } else if (callout == null && annotation is CPDFFreetextAnnotation
+                        && annotation.freetextIntention == CPDFFreetextAnnotation.Intention.FREE_TEXT_CALLOUT) {
+                    callout = annotation
+                }
+            }
+        }
+        printCheck("POLYGON listed by getAnnotations(), vertices = ${POLYGON_POINTS.size}",
+                polygon?.vertices?.size == POLYGON_POINTS.size)
+        printCheck("POLYLINE listed by getAnnotations(), vertices = ${POLYLINE_POINTS.size}",
+                polyline?.vertices?.size == POLYLINE_POINTS.size)
+        printCheck("Callout freetext read back with ${CALLOUT_POINTS.size} leader points",
+                callout?.freetextCallout?.size == CALLOUT_POINTS.size)
+        document.close()
+        printDividingLine()
+    }
+
+    private fun printCheck(name: String, passed: Boolean) {
+        outputListener?.println((if (passed) "PASS: " else "FAIL: ") + name)
+    }
+
+    private fun convertPoints(page: CPDFPage, points: Array<PointF>): Array<PointF> {
+        val size = page.size
+        return Array(points.size) { i -> page.convertPointToPage(false, size.width(), size.height(), points[i]) }
+    }
+
+    /**
+     * Bounding rect of PDF page points (origin bottom-left, so top is greater than bottom).
+     */
+    private fun getBoundingRect(points: Array<PointF>, padding: Float): RectF {
+        val left = points.minOf { it.x }
+        val right = points.maxOf { it.x }
+        val bottom = points.minOf { it.y }
+        val top = points.maxOf { it.y }
+        return RectF(left - padding, top + padding, right + padding, bottom - padding)
+    }
+
     private fun getConvertRect(page: CPDFPage, rectF: RectF): RectF {
         val size = page.size
         return page.convertRectToPage(false, size.width(), size.height(), rectF)
     }
 
     /**
-     * Samples 10 : print annotation list info
+     * Samples 14 : print annotation list info
      */
     private fun printAnnotationList() {
         printDividingLine()
@@ -538,7 +683,7 @@ class AnnotationTest : PDFSamples() {
     }
 
     /**
-     * Samples 11 : delete annotation
+     * Samples 15 : delete annotation
      */
     private fun deleteAnnotation() {
         val sampleFile = File(outputDir(), "AnnotationTest/CreateAnnotationTest.pdf")
@@ -556,5 +701,18 @@ class AnnotationTest : PDFSamples() {
         saveSamplePDF(document, file, true)
         outputListener?.println("Done.")
         outputListener?.println("Done. Results saved in DeleteAnnotationTest.pdf")
+    }
+
+    companion object {
+        private val POLYGON_POINTS = arrayOf(
+                PointF(400f, 50f), PointF(500f, 70f), PointF(530f, 150f),
+                PointF(450f, 200f), PointF(370f, 150f))
+
+        private val POLYLINE_POINTS = arrayOf(
+                PointF(360f, 320f), PointF(420f, 390f), PointF(480f, 310f), PointF(540f, 380f))
+
+        // start (arrow tip), knee, end (on the left edge of the text box)
+        private val CALLOUT_POINTS = arrayOf(
+                PointF(330f, 560f), PointF(330f, 450f), PointF(380f, 450f))
     }
 }

@@ -43,6 +43,28 @@ public class CPDFDocumentActivity extends CPermissionActivity {
         context.startActivity(intent);
     }
 
+    /**
+     * Opens a PDF document with the built-in default configuration.
+     *
+     * @param context  context used to start the activity and read the default configuration
+     * @param filePath path of the PDF document
+     * @param password password of the PDF document, or {@code null} / empty when not encrypted
+     */
+    public static void startActivity(Context context, String filePath, String password) {
+        startActivity(context, filePath, password, CPDFConfigurationUtils.defaultConfig(context));
+    }
+
+    /**
+     * Opens a PDF document from a {@code content://} URI with the built-in default configuration.
+     *
+     * @param context  context used to start the activity and read the default configuration
+     * @param uri      URI of the PDF document
+     * @param password password of the PDF document, or {@code null} / empty when not encrypted
+     */
+    public static void startActivity(Context context, Uri uri, String password) {
+        startActivity(context, uri, password, CPDFConfigurationUtils.defaultConfig(context));
+    }
+
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -54,7 +76,7 @@ public class CPDFDocumentActivity extends CPermissionActivity {
             configuration = (CPDFConfiguration) getIntent().getSerializableExtra(CPDFDocumentFragment.EXTRA_CONFIGURATION);
         }
         if (configuration == null) {
-            configuration = CPDFConfigurationUtils.normalConfig(this, "tools_default_configuration.json");
+            configuration = CPDFConfigurationUtils.defaultConfig(this);
         }
         int themeId = CPDFApplyConfigUtil.getInstance().getGlobalThemeId(getApplicationContext(), configuration);
         setTheme(themeId);

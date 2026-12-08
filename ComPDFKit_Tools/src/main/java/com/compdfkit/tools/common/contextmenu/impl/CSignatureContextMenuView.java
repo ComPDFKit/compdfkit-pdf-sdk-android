@@ -17,6 +17,7 @@ import com.compdfkit.tools.common.contextmenu.CPDFContextMenuHelper;
 import com.compdfkit.tools.common.contextmenu.interfaces.ContextMenuFormSignProvider;
 import com.compdfkit.tools.common.contextmenu.provider.ContextMenuView;
 import com.compdfkit.tools.common.pdf.CPDFApplyConfigUtil;
+import com.compdfkit.tools.common.pdf.CPDFInstanceContext;
 import com.compdfkit.tools.common.pdf.config.CPDFConfiguration;
 import com.compdfkit.tools.common.pdf.config.ContextMenuConfig;
 import com.compdfkit.tools.common.pdf.config.GlobalConfig;
@@ -37,10 +38,10 @@ public class CSignatureContextMenuView implements ContextMenuFormSignProvider {
 
     @Override
     public View createFormSignContentView(CPDFContextMenuHelper helper, CPDFPageView pageView, CPDFBaseAnnotImpl annotImpl) {
-        ContextMenuView menuView = new ContextMenuView(pageView.getContext());
+        ContextMenuView menuView = new ContextMenuView(pageView);
         CPDFSignatureWidget signatureWidget = (CPDFSignatureWidget) annotImpl.onGetAnnotation();
 
-        Map<String, List<ContextMenuConfig.ContextMenuActionItem>> formModeConfig = CPDFApplyConfigUtil.getInstance().getFormsModeContextMenuConfig();
+        Map<String, List<ContextMenuConfig.ContextMenuActionItem>> formModeConfig = CPDFApplyConfigUtil.getInstance().getFormsModeContextMenuConfig(helper.getReaderView());
         List<ContextMenuConfig.ContextMenuActionItem> signatureFieldContent = formModeConfig.get("signatureField");
         if (signatureFieldContent == null) {
             return menuView;
@@ -50,7 +51,7 @@ public class CSignatureContextMenuView implements ContextMenuFormSignProvider {
                 case "startToSign":
                     if (!signatureWidget.isSigned()) {
                         menuView.addItem(contextMenuActionItem, R.string.tools_sign, view -> {
-                            CPDFConfiguration configuration = CPDFApplyConfigUtil.getInstance().getConfiguration();
+                            CPDFConfiguration configuration = CPDFInstanceContext.configOf(helper.getReaderView());
                             if (configuration == null) {
                                 CSignaturesUtils.manualSelectSignature((CPDFSignatureWidgetImpl) annotImpl, helper.getReaderView(), pageView);
                             } else {
@@ -82,7 +83,7 @@ public class CSignatureContextMenuView implements ContextMenuFormSignProvider {
                         Map<String, Object> extraMap = new java.util.HashMap<>();
                         extraMap.put(CPDFCustomEventField.CUSTOM_EVENT_TYPE, CPDFCustomEventType.CONTEXT_MENU_ITEM_TAPPED);
                         extraMap.put(CPDFCustomEventField.WIDGET, signatureWidget);
-                        CPDFCustomEventCallbackHelper.getInstance().notifyClick(contextMenuActionItem.identifier, extraMap);
+                        CPDFCustomEventCallbackHelper.getInstance().notifyClick(helper.getReaderView(), contextMenuActionItem.identifier, extraMap);
                         helper.dismissContextMenu();
                     });
                     break;

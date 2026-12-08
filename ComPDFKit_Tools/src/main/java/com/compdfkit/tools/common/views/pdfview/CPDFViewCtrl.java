@@ -134,6 +134,11 @@ public class CPDFViewCtrl extends ConstraintLayout implements IReaderViewCallbac
 
   private CPDFConfiguration cpdfConfiguration;
 
+  // State owned by this view (configuration, theme, event receiver); attached as a view tag so
+  // child components and the hosting fragment can find it.
+  private final com.compdfkit.tools.common.pdf.CPDFInstanceContext instanceContext =
+      new com.compdfkit.tools.common.pdf.CPDFInstanceContext();
+
   // === Helpers ===
   private CPDFDocumentHelper documentHelper;
   private CPDFSlideBarHelper slideBarHelper;
@@ -211,6 +216,8 @@ public class CPDFViewCtrl extends ConstraintLayout implements IReaderViewCallbac
     cPdfReaderView = new CPDFReaderView(getContext());
     com.compdfkit.tools.annotation.pdfproperties.CActionProxyRegistry.register(cPdfReaderView);
     com.compdfkit.tools.common.pdf.CPDFActionContext.bind(cPdfReaderView, new CPDFConfiguration());
+    com.compdfkit.tools.common.pdf.CPDFInstanceContext.attach(this, instanceContext);
+    com.compdfkit.tools.common.pdf.CPDFInstanceContext.attach(cPdfReaderView, instanceContext);
     cPdfReaderView.setDoublePageMode(false);
     cPdfReaderView.setReaderViewCallback(this);
     cPdfReaderView.setOnFocusedTypeChangedListener(this);
@@ -760,6 +767,7 @@ public class CPDFViewCtrl extends ConstraintLayout implements IReaderViewCallbac
 
   public void setCPDFConfiguration(CPDFConfiguration cpdfConfiguration) {
     this.cpdfConfiguration = cpdfConfiguration;
+    instanceContext.setConfiguration(cpdfConfiguration);
     com.compdfkit.tools.common.pdf.CPDFActionContext.bind(cPdfReaderView, cpdfConfiguration);
     slideBarHelper.setCPDFConfiguration(cpdfConfiguration);
     documentHelper.setCPDFConfiguration(cpdfConfiguration);
@@ -809,8 +817,25 @@ public class CPDFViewCtrl extends ConstraintLayout implements IReaderViewCallbac
     context.setCallback(callback);
   }
 
+  /**
+   * Route custom UI events (toolbar, context menu, style dialog ...) raised by this view to
+   * {@code callback} only, instead of the global {@code CPDFCustomEventCallbackHelper}.
+   * Passing null keeps events scoped to this view without a receiver.
+   */
+  public void setCustomEventCallback(
+      @Nullable com.compdfkit.tools.common.interfaces.CPDFCustomEventCallback callback) {
+    instanceContext.setEventCallback(callback);
+  }
+
+  /** Per-instance state shared by the components of this view. */
+  @NonNull
+  public com.compdfkit.tools.common.pdf.CPDFInstanceContext getInstanceContext() {
+    return instanceContext;
+  }
+
   public void close() {
     com.compdfkit.tools.common.pdf.CPDFActionContext.release(cPdfReaderView);
+    instanceContext.release();
     documentHelper.close();
   }
 

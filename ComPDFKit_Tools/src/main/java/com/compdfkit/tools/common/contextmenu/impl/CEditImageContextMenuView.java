@@ -48,9 +48,9 @@ public class CEditImageContextMenuView implements ContextMenuEditImageProvider {
         if (pageView == null || helper == null || helper.getReaderView() == null || helper.getReaderView().getContext() == null) {
             return null;
         }
-        ContextMenuMultipleLineView menuView = new ContextMenuMultipleLineView(pageView.getContext());
+        ContextMenuMultipleLineView menuView = new ContextMenuMultipleLineView(pageView);
 
-        Map<String, List<ContextMenuConfig.ContextMenuActionItem>> editorModeConfig = CPDFApplyConfigUtil.getInstance().getContentEditorModeContextMenuConfig();
+        Map<String, List<ContextMenuConfig.ContextMenuActionItem>> editorModeConfig = CPDFApplyConfigUtil.getInstance().getContentEditorModeContextMenuConfig(helper.getReaderView());
         List<ContextMenuConfig.ContextMenuActionItem> imageAreaContent = editorModeConfig.get("imageAreaContent");
 
         if (imageAreaContent == null) {
@@ -70,6 +70,7 @@ public class CEditImageContextMenuView implements ContextMenuEditImageProvider {
                             Context context = helper.getReaderView().getContext();
                             FragmentActivity fragmentActivity = CViewUtils.getFragmentActivity(context);
                             if (fragmentActivity != null) {
+                                CViewUtils.bindToolsTheme(dialogFragment, context);
                                 dialogFragment.show(fragmentActivity.getSupportFragmentManager(), "noteEditDialog");
                             }
                         }
@@ -97,6 +98,7 @@ public class CEditImageContextMenuView implements ContextMenuEditImageProvider {
                         });
                         FragmentManager fragmentManager = helper.getFragmentManager();
                         if (fragmentManager != null) {
+                            CViewUtils.bindToolsTheme(fragment, helper.getReaderView());
                             fragment.show(fragmentManager, "replaceEditImageDialog");
                             helper.dismissContextMenu();
                         }
@@ -233,7 +235,7 @@ public class CEditImageContextMenuView implements ContextMenuEditImageProvider {
                         CPDFEditArea editArea = helper.getReaderView().getSelectEditArea();
                         extraMap.put(CPDFCustomEventField.EDIT_AREA, editArea);
                         extraMap.put(CPDFCustomEventField.CUSTOM_EVENT_TYPE, CPDFCustomEventType.CONTEXT_MENU_ITEM_TAPPED);
-                        CPDFCustomEventCallbackHelper.getInstance().notifyClick(contextMenuActionItem.identifier, extraMap);
+                        CPDFCustomEventCallbackHelper.getInstance().notifyClick(helper.getReaderView(), contextMenuActionItem.identifier, extraMap);
                         pageView.cancelSelections();
                         helper.dismissContextMenu();
                     });
@@ -248,9 +250,9 @@ public class CEditImageContextMenuView implements ContextMenuEditImageProvider {
         if (pageView == null || helper == null) {
             return null;
         }
-        ContextMenuView menuView = new ContextMenuView(pageView.getContext());
+        ContextMenuView menuView = new ContextMenuView(pageView);
 
-        Map<String, List<ContextMenuConfig.ContextMenuActionItem>> editorModeConfig = CPDFApplyConfigUtil.getInstance().getContentEditorModeContextMenuConfig();
+        Map<String, List<ContextMenuConfig.ContextMenuActionItem>> editorModeConfig = CPDFApplyConfigUtil.getInstance().getContentEditorModeContextMenuConfig(helper.getReaderView());
         List<ContextMenuConfig.ContextMenuActionItem> imageCropMode = editorModeConfig.get("imageCropMode");
 
         if (imageCropMode == null) {

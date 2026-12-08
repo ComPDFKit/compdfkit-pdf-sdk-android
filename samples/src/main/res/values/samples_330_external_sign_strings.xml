@@ -1,0 +1,4 @@
+<resources>
+    <string name="external_sign_workflow_test_title">External Signature Workflow</string>
+    <string name="external_sign_workflow_test_desc">This sample signs PDFs with a key held outside the SDK, as a remote signing service or HSM would: one-step signing through a signer callback, two-step signing with prepare and fill, and two-step signing into an existing signature field.</string>
+</resources>

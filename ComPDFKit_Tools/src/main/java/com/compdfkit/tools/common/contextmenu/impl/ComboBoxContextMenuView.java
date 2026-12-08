@@ -21,6 +21,7 @@ import com.compdfkit.tools.common.utils.annotation.CPDFAnnotationManager;
 import com.compdfkit.tools.common.utils.customevent.CPDFCustomEventCallbackHelper;
 import com.compdfkit.tools.common.utils.customevent.CPDFCustomEventField;
 import com.compdfkit.tools.common.utils.customevent.CPDFCustomEventType;
+import com.compdfkit.tools.common.utils.viewutils.CViewUtils;
 import com.compdfkit.tools.common.views.pdfproperties.pdfstyle.CAnnotStyle;
 import com.compdfkit.tools.common.views.pdfproperties.pdfstyle.CStyleDialogFragment;
 import com.compdfkit.tools.common.views.pdfproperties.pdfstyle.CStyleType;
@@ -36,9 +37,9 @@ public class ComboBoxContextMenuView implements ContextMenuComboBoxProvider {
 
     @Override
     public View createComboBoxContentView(CPDFContextMenuHelper helper, CPDFPageView pageView, CPDFComboboxWidgetImpl comboBoxWidgetImpl) {
-        ContextMenuView menuView = new ContextMenuView(pageView.getContext());
+        ContextMenuView menuView = new ContextMenuView(pageView);
 
-        Map<String, List<ContextMenuConfig.ContextMenuActionItem>> formModeConfig = CPDFApplyConfigUtil.getInstance().getFormsModeContextMenuConfig();
+        Map<String, List<ContextMenuConfig.ContextMenuActionItem>> formModeConfig = CPDFApplyConfigUtil.getInstance().getFormsModeContextMenuConfig(helper.getReaderView());
         List<ContextMenuConfig.ContextMenuActionItem> comboBoxContent = formModeConfig.get("comboBox");
         if (comboBoxContent == null) {
             return menuView;
@@ -66,6 +67,7 @@ public class ComboBoxContextMenuView implements ContextMenuComboBoxProvider {
                         CStyleDialogFragment styleDialogFragment = CStyleDialogFragment.newInstance(style);
                         styleManager.setAnnotStyleFragmentListener(styleDialogFragment);
                         styleManager.setDialogHeightCallback(styleDialogFragment, helper.getReaderView());
+                        CViewUtils.bindToolsTheme(styleDialogFragment, helper.getReaderView());
                         styleDialogFragment.show(helper.getFragmentManager());
                         helper.dismissContextMenu();
                     });
@@ -81,7 +83,7 @@ public class ComboBoxContextMenuView implements ContextMenuComboBoxProvider {
                         Map<String, Object> extraMap = new java.util.HashMap<>();
                         extraMap.put(CPDFCustomEventField.CUSTOM_EVENT_TYPE, CPDFCustomEventType.CONTEXT_MENU_ITEM_TAPPED);
                         extraMap.put(CPDFCustomEventField.WIDGET, comboBoxWidgetImpl.onGetAnnotation());
-                        CPDFCustomEventCallbackHelper.getInstance().notifyClick(contextMenuActionItem.identifier, extraMap);
+                        CPDFCustomEventCallbackHelper.getInstance().notifyClick(helper.getReaderView(), contextMenuActionItem.identifier, extraMap);
                         helper.dismissContextMenu();
                     });
                     break;

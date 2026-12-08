@@ -119,18 +119,18 @@ public class CDocumentIOController {
             ctx.getBasicFragment().showLoadingDialog(fragment.getString(R.string.tools_saveing));
             pdfView.savePDF((filePath, pdfUri) -> {
                 try {
-                   ctx.getBasicFragment().dismissLoadingDialog();
-                   fragment.onBackPressedCallback.setEnabled(false);
-                    fragment.requireActivity().getOnBackPressedDispatcher().onBackPressed();
-               } catch (Exception e) {
-                   CLog.e(TAG, "saveAndExit success callback failed: " + e.getMessage());
-               }
-           }, e -> {
-               try {
-                   ctx.getBasicFragment().dismissLoadingDialog();
-                   fragment.onBackPressedCallback.setEnabled(false);
-                    fragment.requireActivity().getOnBackPressedDispatcher().onBackPressed();
-               } catch (Exception ex) {
+                    ctx.getBasicFragment().dismissLoadingDialog();
+                    fragment.onBackPressedCallback.setEnabled(false);
+                    fragment.requestExit();
+                } catch (Exception e) {
+                    CLog.e(TAG, "saveAndExit success callback failed: " + e.getMessage());
+                }
+            }, e -> {
+                try {
+                    ctx.getBasicFragment().dismissLoadingDialog();
+                    fragment.onBackPressedCallback.setEnabled(false);
+                    fragment.requestExit();
+                } catch (Exception ex) {
                     CLog.e(TAG, "saveAndExit error callback failed: " + ex.getMessage());
                 }
             });
