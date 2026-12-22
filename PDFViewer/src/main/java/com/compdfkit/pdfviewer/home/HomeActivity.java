@@ -24,6 +24,7 @@ import com.compdfkit.core.document.CPDFSdk;
 import com.compdfkit.pdfviewer.R;
 import com.compdfkit.pdfviewer.databinding.ActivityHomeBinding;
 import com.compdfkit.tools.common.utils.CFileUtils;
+import com.compdfkit.tools.common.utils.threadpools.CThreadPoolUtils;
 
 import java.io.File;
 
@@ -45,6 +46,13 @@ public class HomeActivity extends AppCompatActivity {
             }
             return false;
         });
+        binding.toolBar.setNavigationOnClickListener(v -> getOnBackPressedDispatcher().onBackPressed());
+        getSupportFragmentManager().addOnBackStackChangedListener(() -> {
+            if (getSupportFragmentManager().getBackStackEntryCount() == 0) {
+                binding.toolBar.setNavigationIcon(null);
+                binding.toolBar.setTitle(R.string.home_title);
+            }
+        });
 
         if (getSupportFragmentManager().findFragmentByTag("homeFunFragment") == null) {
             getSupportFragmentManager()
@@ -52,9 +60,15 @@ public class HomeActivity extends AppCompatActivity {
                     .replace(R.id.fragment_content, new HomeFunFragment(), "homeFunFragment")
                     .commit();
         }
-        String fontDir = new File(getFilesDir(), "extraFonts/").getAbsolutePath();
-        CFileUtils.copyAssetsDirToPhone(this, "extraFonts", getFilesDir().getAbsolutePath());
+        final File fontDirFile = new File(getFilesDir(), "extraFonts/");
+        final String fontDir = fontDirFile.getAbsolutePath();
         CPDFSdk.setImportFontDir(fontDir, true);
+        CThreadPoolUtils.getInstance().executeIO(() -> {
+            String[] existing = fontDirFile.list();
+            if (!fontDirFile.exists() || existing == null || existing.length == 0) {
+                CFileUtils.copyAssetsDirToPhone(HomeActivity.this, "extraFonts", getFilesDir().getAbsolutePath());
+            }
+        });
         CPDFSdk.initWithPath(this, "assets://license_key_android.xml", (verifyCode, verifyMsg) -> {
             Log.e("ComPDFKit", "verifyCode: " + verifyCode + ", verifyMsg: " + verifyMsg);
             CPDFAbility.checkLicenseAllAbility();
@@ -71,6 +85,14 @@ public class HomeActivity extends AppCompatActivity {
                 }
             }
         });
+    }
+
+    public void showSubpageToolbar(@Nullable CharSequence title) {
+        if (binding == null) {
+            return;
+        }
+        binding.toolBar.setNavigationIcon(com.compdfkit.tools.R.drawable.tools_ic_back);
+        binding.toolBar.setTitle(title != null && title.length() > 0 ? title : getString(R.string.home_title));
     }
 
     @Override

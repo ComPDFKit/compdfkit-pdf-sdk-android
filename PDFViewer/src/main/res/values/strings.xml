@@ -123,4 +123,7 @@
     <string name="compare_type_annot_modified">Annotation modified</string>
     <string name="compare_type_annot_deleted">Annotation deleted</string>
     <string name="compare_type_other">Other (%1$d)</string>
+    <string name="viewer_version_copied">SDK version copied</string>
+    <string name="viewer_create_blank_failed">Failed to create blank PDF document</string>
+    <string name="viewer_fab_add_document">Create or open PDF document</string>
 </resources>

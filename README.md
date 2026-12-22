@@ -171,7 +171,7 @@ dependencyResolutionManagement {
 	repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
 		repositories {
 				google()
-+       mavenCentral()
++       maven { url 'https://maven.compdf.com/repository/maven-releases/' }
 		}
 }
 ```
@@ -183,8 +183,8 @@ dependencyResolutionManagement {
 Edit it and add the complete `ComPDF SDK` dependency:
 ```groovy
     dependencies {
-      implementation 'com.compdf:compdfkit:3.2.1'
-      implementation 'com.compdf:compdfkit-ui:3.2.1'
+      implementation 'com.compdf:compdfkit:3.4.0'
+      implementation 'com.compdf:compdfkit-ui:3.4.0'
     }
 ```
 3. Apply for read and write permissions in `AndroidManifest.xml`:

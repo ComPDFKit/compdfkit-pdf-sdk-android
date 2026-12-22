@@ -81,7 +81,7 @@ public class HomeFunFragment extends Fragment {
                 case ContentEditor:
                 case Security:
                 case Watermark:
-                    showDocumentListFragment(homeFunBean.getType());
+                    showDocumentListFragment(homeFunBean.getType(), homeFunBean.getTitle());
                     break;
                 case Redaction:
                     CPDFCommomUtils.gotoWebsite(getContext(), getString(R.string.tools_compdf_security_url), null);
@@ -111,7 +111,7 @@ public class HomeFunFragment extends Fragment {
 
     }
 
-    private void showDocumentListFragment(HomeFunBean.FunType funType) {
+    private void showDocumentListFragment(HomeFunBean.FunType funType, @Nullable String title) {
         getParentFragmentManager()
                 .beginTransaction()
                 .addToBackStack(null)
@@ -120,7 +120,7 @@ public class HomeFunFragment extends Fragment {
                         com.compdfkit.tools.R.anim.tools_slide_out_left,
                         com.compdfkit.tools.R.anim.tools_slide_in_left,
                         com.compdfkit.tools.R.anim.tools_slide_out_right)
-                .replace(R.id.fragment_content, DocumentListFragment.newInstance(funType), funType.name() + "_DocumentListFragment")
+                .replace(R.id.fragment_content, DocumentListFragment.newInstance(funType, title), funType.name() + "_DocumentListFragment")
                 .commit();
     }
 }

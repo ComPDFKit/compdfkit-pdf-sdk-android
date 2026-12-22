@@ -15,6 +15,7 @@ import android.text.SpannableStringBuilder;
 import android.text.TextUtils;
 import android.text.style.BackgroundColorSpan;
 import android.text.style.CharacterStyle;
+import android.text.style.ForegroundColorSpan;
 
 import androidx.core.content.ContextCompat;
 
@@ -99,8 +100,13 @@ public class CSearchTextInfo {
         spannable.append(prefix).append(match).append(suffix);
         if (match.length() > 0) {
             int backGroundColor = ContextCompat.getColor(context, R.color.tools_search_result_text_highlight);
-            spannable.setSpan(new BackgroundColorSpan(backGroundColor), prefix.length(),
-                    prefix.length() + match.length(), Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
+            int foregroundColor = ContextCompat.getColor(context, R.color.tools_search_result_text_highlight_foreground);
+            int start = prefix.length();
+            int end = start + match.length();
+            spannable.setSpan(new BackgroundColorSpan(backGroundColor), start, end,
+                    Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
+            spannable.setSpan(new ForegroundColorSpan(foregroundColor), start, end,
+                    Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
         }
         return spannable;
     }
@@ -139,9 +145,12 @@ public class CSearchTextInfo {
         Pattern p = Pattern.compile(Pattern.quote(target), Pattern.CASE_INSENSITIVE);
         Matcher m = p.matcher(text);
         int backGroundColor = ContextCompat.getColor(context, R.color.tools_search_result_text_highlight);
+        int foregroundColor = ContextCompat.getColor(context, R.color.tools_search_result_text_highlight_foreground);
         while (m.find()) {
             span = new BackgroundColorSpan(backGroundColor);
             spannable.setSpan(span, m.start(), m.end(), Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
+            spannable.setSpan(new ForegroundColorSpan(foregroundColor), m.start(), m.end(),
+                    Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
         }
         return spannable;
     }

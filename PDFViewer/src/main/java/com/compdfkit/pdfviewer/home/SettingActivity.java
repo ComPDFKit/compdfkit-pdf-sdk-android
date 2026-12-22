@@ -9,11 +9,17 @@
 
 package com.compdfkit.pdfviewer.home;
 
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.text.Editable;
-import android.text.TextUtils;
 import android.text.TextWatcher;
+import android.view.HapticFeedbackConstants;
 import android.view.View;
+import android.widget.Toast;
 
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
@@ -29,7 +35,12 @@ import com.compdfkit.ui.utils.CPDFCommomUtils;
 
 public class SettingActivity extends AppCompatActivity implements View.OnClickListener {
 
+    private static final long AUTHOR_SAVE_DEBOUNCE_MS = 300L;
+
     private ActivitySettingBinding binding;
+    private final Handler debounceHandler = new Handler(Looper.getMainLooper());
+    private Runnable pendingAnnotationAuthorSave;
+    private Runnable pendingDocumentAuthorSave;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -38,6 +49,7 @@ public class SettingActivity extends AppCompatActivity implements View.OnClickLi
         setContentView(binding.getRoot());
 
         binding.tvVersionValue.setText("V" + CPDFSdk.getSDKVersion());
+        binding.clVersion.setOnClickListener(this);
         binding.tvCompdfWebsite.setOnClickListener(this);
         binding.tvAboutUs.setOnClickListener(this);
         binding.tvTechnicalSupport.setOnClickListener(this);
@@ -70,13 +82,16 @@ public class SettingActivity extends AppCompatActivity implements View.OnClickLi
 
             @Override
             public void onTextChanged(CharSequence s, int start, int before, int count) {
-                if (!TextUtils.isEmpty(s)) {
-                    SettingDatas.setAnnotationAuthor(getBaseContext(), s.toString());
-                }
             }
 
             @Override
             public void afterTextChanged(Editable s) {
+                if (pendingAnnotationAuthorSave != null) {
+                    debounceHandler.removeCallbacks(pendingAnnotationAuthorSave);
+                }
+                final String value = s != null ? s.toString().trim() : "";
+                pendingAnnotationAuthorSave = () -> SettingDatas.setAnnotationAuthor(getApplicationContext(), value);
+                debounceHandler.postDelayed(pendingAnnotationAuthorSave, AUTHOR_SAVE_DEBOUNCE_MS);
             }
         });
         binding.etDocumentAuthor.addTextChangedListener(new TextWatcher() {
@@ -86,20 +101,45 @@ public class SettingActivity extends AppCompatActivity implements View.OnClickLi
 
             @Override
             public void onTextChanged(CharSequence s, int start, int before, int count) {
-                if (!TextUtils.isEmpty(s)) {
-                    SettingDatas.setDocumentAuthor(getBaseContext(), s.toString());
-                }
             }
 
             @Override
             public void afterTextChanged(Editable s) {
+                if (pendingDocumentAuthorSave != null) {
+                    debounceHandler.removeCallbacks(pendingDocumentAuthorSave);
+                }
+                final String value = s != null ? s.toString().trim() : "";
+                pendingDocumentAuthorSave = () -> SettingDatas.setDocumentAuthor(getApplicationContext(), value);
+                debounceHandler.postDelayed(pendingDocumentAuthorSave, AUTHOR_SAVE_DEBOUNCE_MS);
             }
         });
     }
 
     @Override
+    protected void onDestroy() {
+        if (pendingAnnotationAuthorSave != null) {
+            debounceHandler.removeCallbacks(pendingAnnotationAuthorSave);
+            pendingAnnotationAuthorSave.run();
+            pendingAnnotationAuthorSave = null;
+        }
+        if (pendingDocumentAuthorSave != null) {
+            debounceHandler.removeCallbacks(pendingDocumentAuthorSave);
+            pendingDocumentAuthorSave.run();
+            pendingDocumentAuthorSave = null;
+        }
+        super.onDestroy();
+    }
+
+    @Override
     public void onClick(View v) {
-        if (v.getId() == R.id.tv_compdf_website) {
+        if (v.getId() == R.id.cl_version) {
+            ClipboardManager clipboard = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+            if (clipboard != null) {
+                clipboard.setPrimaryClip(ClipData.newPlainText("SDK Version", binding.tvVersionValue.getText()));
+                v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
+                Toast.makeText(this, R.string.viewer_version_copied, Toast.LENGTH_SHORT).show();
+            }
+        } else if (v.getId() == R.id.tv_compdf_website) {
             CPDFCommomUtils.gotoWebsite(this, getString(R.string.tools_compdf_website), null);
         } else if (v.getId() == R.id.tv_about_us) {
             CPDFCommomUtils.gotoWebsite(this, getString(R.string.tools_about_compdfkit_url), null);

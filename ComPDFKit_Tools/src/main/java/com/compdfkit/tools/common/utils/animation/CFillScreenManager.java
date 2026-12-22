@@ -12,8 +12,9 @@ package com.compdfkit.tools.common.utils.animation;
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
 import android.view.View;
-import android.view.animation.AccelerateDecelerateInterpolator;
-import android.view.animation.AccelerateInterpolator;
+
+import androidx.interpolator.view.animation.FastOutLinearInInterpolator;
+import androidx.interpolator.view.animation.FastOutSlowInInterpolator;
 
 import java.util.Arrays;
 import java.util.LinkedHashSet;
@@ -95,11 +96,15 @@ public class CFillScreenManager {
         if (!view.isHardwareAccelerated()) {
             view.setLayerType(View.LAYER_TYPE_HARDWARE, null);
         }
+        view.animate().cancel();
+        if (view.getHeight() > 0 && view.getTranslationY() == 0f) {
+            view.setTranslationY(-1.0f * view.getHeight());
+        }
         view.setAlpha(0F);
         view.animate()
                 .alpha(1f)
                 .translationY(0f)
-                .setInterpolator(new AccelerateInterpolator())
+                .setInterpolator(new FastOutSlowInInterpolator())
                 .setDuration(duration)
                 .setListener(new AnimatorListenerAdapter() {
                     @Override
@@ -125,10 +130,11 @@ public class CFillScreenManager {
         if (!view.isHardwareAccelerated()) {
             view.setLayerType(View.LAYER_TYPE_HARDWARE, null);
         }
+        view.animate().cancel();
         view.animate()
                 .alpha(0.0f)
                 .translationY(-1.0f * view.getHeight())
-                .setInterpolator(new AccelerateInterpolator())
+                .setInterpolator(new FastOutLinearInInterpolator())
                 .setDuration(duration)
                 .setListener(new AnimatorListenerAdapter() {
                     @Override
@@ -149,12 +155,16 @@ public class CFillScreenManager {
         if (!view.isHardwareAccelerated()) {
             view.setLayerType(View.LAYER_TYPE_HARDWARE, null);
         }
+        view.animate().cancel();
+        if (view.getHeight() > 0 && view.getTranslationY() == 0f) {
+            view.setTranslationY((float) view.getHeight());
+        }
         view.setAlpha(0F);
         view.setVisibility(View.VISIBLE);
         view.animate()
                 .alpha(1f)
                 .translationY(0f)
-                .setInterpolator(new AccelerateInterpolator())
+                .setInterpolator(new FastOutSlowInInterpolator())
                 .setDuration(duration)
                 .setListener(new AnimatorListenerAdapter() {
                     @Override
@@ -174,10 +184,11 @@ public class CFillScreenManager {
         if (!view.isHardwareAccelerated()) {
             view.setLayerType(View.LAYER_TYPE_HARDWARE, null);
         }
+        view.animate().cancel();
         view.animate()
                 .alpha(0.0f)
                 .translationY((float) view.getHeight())
-                .setInterpolator(new AccelerateInterpolator())
+                .setInterpolator(new FastOutLinearInInterpolator())
                 .setDuration(duration)
                 .setListener(new AnimatorListenerAdapter() {
                     @Override
@@ -199,13 +210,17 @@ public class CFillScreenManager {
         if (!view.isHardwareAccelerated()) {
             view.setLayerType(View.LAYER_TYPE_HARDWARE, null);
         }
+        view.animate().cancel();
+        if (view.getWidth() > 0 && view.getTranslationX() == 0f) {
+            view.setTranslationX(-1.0f * view.getWidth());
+        }
         view.setAlpha(0F);
         view.setVisibility(View.VISIBLE);
 
         view.animate()
                 .alpha(1f)
                 .translationX(0f)
-                .setInterpolator(new AccelerateDecelerateInterpolator())
+                .setInterpolator(new FastOutSlowInInterpolator())
                 .setDuration(duration)
                 .setListener(new AnimatorListenerAdapter() {
                     @Override
@@ -225,10 +240,11 @@ public class CFillScreenManager {
         if (!view.isHardwareAccelerated()) {
             view.setLayerType(View.LAYER_TYPE_HARDWARE, null);
         }
+        view.animate().cancel();
         view.animate()
                 .alpha(0.0f)
-                .translationXBy(-1.0f * view.getWidth())
-                .setInterpolator(new AccelerateDecelerateInterpolator())
+                .translationX(-1.0f * view.getWidth())
+                .setInterpolator(new FastOutLinearInInterpolator())
                 .setDuration(duration)
                 .setListener(new AnimatorListenerAdapter() {
                     @Override
@@ -249,13 +265,17 @@ public class CFillScreenManager {
         if (!view.isHardwareAccelerated()) {
             view.setLayerType(View.LAYER_TYPE_HARDWARE, null);
         }
+        view.animate().cancel();
+        if (view.getWidth() > 0 && view.getTranslationX() == 0f) {
+            view.setTranslationX((float) view.getWidth());
+        }
         view.setAlpha(0F);
         view.setVisibility(View.VISIBLE);
 
         view.animate()
                 .alpha(1f)
                 .translationX(0.0f)
-                .setInterpolator(new AccelerateDecelerateInterpolator())
+                .setInterpolator(new FastOutSlowInInterpolator())
                 .setDuration(duration)
                 .setListener(new AnimatorListenerAdapter() {
                     @Override
@@ -275,10 +295,11 @@ public class CFillScreenManager {
         if (!view.isHardwareAccelerated()) {
             view.setLayerType(View.LAYER_TYPE_HARDWARE, null);
         }
+        view.animate().cancel();
         view.animate()
                 .alpha(0.0f)
                 .translationX((float)view.getWidth())
-                .setInterpolator(new AccelerateDecelerateInterpolator())
+                .setInterpolator(new FastOutLinearInInterpolator())
                 .setDuration(duration)
                 .setListener(new AnimatorListenerAdapter() {
                     @Override

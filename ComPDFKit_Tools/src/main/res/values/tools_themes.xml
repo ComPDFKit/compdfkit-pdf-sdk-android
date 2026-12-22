@@ -68,6 +68,8 @@
         <item name="colorPrimaryContainer">@color/tools_dark_primary_container</item>
         <item name="android:textColorPrimary">@color/tools_dark_text_color_primary</item>
         <item name="android:textColorSecondary">@color/tools_dark_text_color_secondary</item>
+        <item name="android:textColorHint">@color/tools_dark_text_color_hint</item>
+        <item name="hintTextColor">@color/tools_dark_text_color_hint</item>
         <item name="android:colorBackground">@color/tools_dark_color_background</item>
         <item name="android:statusBarColor">@color/tools_dark_color_primary</item>
         <item name="android:windowLightStatusBar" tools:targetApi="m">false</item>
@@ -154,7 +156,7 @@
         <item name="compdfkit_textColorPrimaryNoEnable">@color/tools_icon_enable_color</item>
         <item name="android:colorControlActivated">@color/tools_color_accent</item>
         <item name="colorControlActivated">@color/tools_color_accent</item>
-        <item name="colorOnPrimary">@color/tools_dark_on_primary</item>
+        <item name="colorOnPrimary">@color/tools_on_primary</item>
         <item name="android:navigationBarColor">@color/tools_color_background</item>
         <item name="android:windowTranslucentNavigation">false</item>
 
@@ -174,8 +176,8 @@
         <item name="colorAccent">@color/tools_dark_color_accent</item>
         <item name="android:colorAccent">@color/tools_dark_color_accent</item>
         <item name="colorSecondary">@color/tools_dark_secondary</item>
-        <item name="hintTextColor">@color/tools_text_color_hint</item>
-        <item name="android:textColorHint">@color/tools_text_color_hint</item>
+        <item name="hintTextColor">@color/tools_dark_text_color_hint</item>
+        <item name="android:textColorHint">@color/tools_dark_text_color_hint</item>
         <item name="compdfkit_HeadItem_BackgroundColor">@color/tools_dark_reader_setting_head_bg_color</item>
         <item name="android:textColorSecondary">@color/tools_dark_text_color_secondary</item>
         <item name="android:textColorPrimaryInverse">@color/tools_dark_text_color_primary_inverse</item>
@@ -198,7 +200,7 @@
         <item name="android:colorBackground">@color/tools_color_background</item>
         <item name="compdfkit_PDFStyleDialog_ContentColor">@color/tools_style_content_bg</item>
         <item name="android:textColorPrimary">@color/tools_text_color_primary</item>
-        <item name="colorControlActivated">@color/tools_dark_color_accent</item>
+        <item name="colorControlActivated">@color/tools_color_accent</item>
         <item name="colorControlNormal">?attr/colorOnPrimary</item>
         <item name="colorAccent">@color/tools_color_accent</item>
         <item name="colorSecondary">@color/tools_secondary</item>

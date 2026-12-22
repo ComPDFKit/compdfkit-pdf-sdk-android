@@ -9,8 +9,13 @@
 
 package com.compdfkit.pdfviewer.home.compare;
 
+import android.graphics.Typeface;
 import android.os.Bundle;
+import android.text.SpannableStringBuilder;
+import android.text.Spanned;
 import android.text.TextUtils;
+import android.text.style.ForegroundColorSpan;
+import android.text.style.StyleSpan;
 import android.view.View;
 import android.widget.TextView;
 
@@ -64,10 +69,31 @@ public class CompareDifferencesSheet extends CBasicBottomSheetDialogFragment {
         TextView detailsView = rootView.findViewById(R.id.tv_details);
         Bundle args = getArguments();
         summaryView.setText(args != null ? args.getString(ARG_SUMMARY) : null);
-        legendView.setText(R.string.compare_legend);
+        legendView.setText(buildColoredLegend(getString(R.string.compare_legend)));
         String details = args != null ? args.getString(ARG_DETAILS) : null;
         detailsView.setText(details);
         detailsView.setVisibility(TextUtils.isEmpty(details) ? View.GONE : View.VISIBLE);
+    }
+
+    private CharSequence buildColoredLegend(@NonNull String legend) {
+        SpannableStringBuilder builder = new SpannableStringBuilder(legend);
+        applyLegendColor(builder, legend, "green", CompareRunner.COLOR_INSERT);
+        applyLegendColor(builder, legend, "red", CompareRunner.COLOR_DELETE);
+        applyLegendColor(builder, legend, "blue", CompareRunner.COLOR_REPLACE);
+        applyLegendColor(builder, legend, "yellow", CompareRunner.COLOR_CHANGE);
+        return builder;
+    }
+
+    private static void applyLegendColor(@NonNull SpannableStringBuilder builder,
+                                         @NonNull String source,
+                                         @NonNull String token,
+                                         int color) {
+        int index = source.indexOf(token);
+        if (index >= 0) {
+            int end = index + token.length();
+            builder.setSpan(new ForegroundColorSpan(color), index, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            builder.setSpan(new StyleSpan(Typeface.BOLD), index, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        }
     }
 
     @Override

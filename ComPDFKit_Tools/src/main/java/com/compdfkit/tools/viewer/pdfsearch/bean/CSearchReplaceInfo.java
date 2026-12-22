@@ -14,6 +14,7 @@ import android.text.Spannable;
 import android.text.SpannableStringBuilder;
 import android.text.style.BackgroundColorSpan;
 import android.text.style.CharacterStyle;
+import android.text.style.ForegroundColorSpan;
 
 import androidx.core.content.ContextCompat;
 
@@ -79,9 +80,12 @@ public class CSearchReplaceInfo {
         Pattern p = Pattern.compile(Pattern.quote(target));
         Matcher m = p.matcher(text);
         int backGroundColor = ContextCompat.getColor(context, R.color.tools_search_result_text_highlight);
+        int foregroundColor = ContextCompat.getColor(context, R.color.tools_search_result_text_highlight_foreground);
         while (m.find()) {
             span = new BackgroundColorSpan(backGroundColor);
             spannable.setSpan(span, m.start(), m.end(), Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
+            spannable.setSpan(new ForegroundColorSpan(foregroundColor), m.start(), m.end(),
+                    Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
         }
         return spannable;
     }

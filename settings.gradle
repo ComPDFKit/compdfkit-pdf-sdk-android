@@ -3,7 +3,7 @@ pluginManagement {
         google()
         mavenCentral()
         gradlePluginPortal()
-        maven { url 'https://central.sonatype.com/repository/maven-snapshots/' }
+        maven { url 'https://maven.compdf.com/repository/maven-releases/' }
     }
 }
 dependencyResolutionManagement {
@@ -11,7 +11,7 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
-        maven { url 'https://central.sonatype.com/repository/maven-snapshots/' }
+        maven { url 'https://maven.compdf.com/repository/maven-releases/' }
     }
 }
 rootProject.name = "compdfkit_demo_android"

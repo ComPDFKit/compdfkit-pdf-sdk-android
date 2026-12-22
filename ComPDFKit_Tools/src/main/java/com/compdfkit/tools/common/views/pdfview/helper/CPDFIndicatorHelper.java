@@ -22,7 +22,7 @@ import com.compdfkit.tools.common.utils.viewutils.CViewUtils;
 import com.compdfkit.tools.common.views.pdfview.CPDFPageIndicatorView;
 import com.compdfkit.ui.reader.CPDFReaderView;
 
-import androidx.interpolator.view.animation.FastOutLinearInInterpolator;
+import androidx.interpolator.view.animation.LinearOutSlowInInterpolator;
 
 /**
  * Manages the page indicator view: creation, show/hide animation, and
@@ -136,10 +136,10 @@ public class CPDFIndicatorHelper {
             }
         });
         pageIndicatorAnimator = ObjectAnimator.ofFloat(indicatorView, "alpha", 0F, 1F);
-        pageIndicatorAnimator.setDuration(100);
-        pageIndicatorAnimator.setInterpolator(new FastOutLinearInInterpolator());
+        pageIndicatorAnimator.setDuration(180);
+        pageIndicatorAnimator.setInterpolator(new LinearOutSlowInInterpolator());
         showPageIndicator();
-        rootView.postDelayed(this::hidePageIndicator, 110);
+        rootView.postDelayed(this::hidePageIndicator, 200);
     }
 
     /**

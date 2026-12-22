@@ -85,10 +85,10 @@ public class CPDFOutlineFragment extends CBasicThemeFragment {
         rvOutlineRecyclerView.setAdapter(outlineListAdapter);
         // Set the list of outline data for the adapter to display.
         List<COutlineData> list = getOutlineData();
-        if (list == null || list.size() <=0){
+        if (list == null || list.isEmpty()) {
             clEmptyView.setVisibility(View.VISIBLE);
         }
-        outlineListAdapter.setList(getOutlineData());
+        outlineListAdapter.setList(list);
     }
 
     /**

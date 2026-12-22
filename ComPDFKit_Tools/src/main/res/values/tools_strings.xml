@@ -609,4 +609,8 @@
     <string name="tools_signature_includes_timestamp">The signature includes an embedded timestamp</string>
     <string name="tools_signature_ltv_enabled">LTV is enabled for this signature</string>
 
+    <!-- Undo & Feedback -->
+    <string name="tools_undo">Undo</string>
+    <string name="tools_bookmark_deleted">Bookmark deleted</string>
+
 </resources>

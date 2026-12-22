@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="ic_launcher_background">#FFFFFF</color>
-
+    <color name="viewer_fun_icon_bg">#F2F3F5</color>
+    <color name="viewer_divider_color">#1F000000</color>
+    <color name="viewer_sheet_handle">#33000000</color>
 </resources>

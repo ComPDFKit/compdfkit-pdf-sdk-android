@@ -2,7 +2,11 @@ package com.compdfkit.tools.viewer.pdfsearch;
 
 import android.content.Context;
 import android.os.AsyncTask;
+import android.os.Handler;
+import android.os.Looper;
+import android.text.Editable;
 import android.text.TextUtils;
+import android.text.TextWatcher;
 import android.util.AttributeSet;
 import android.view.View;
 import android.view.inputmethod.EditorInfo;
@@ -40,6 +44,12 @@ public class CSearchToolbar extends RelativeLayout implements View.OnClickListen
     Lock lock = new ReentrantLock();
 
     private AsyncTask<Void, Void, List<CSearchTextInfo>> searchTask;
+    public static final long SEARCH_DEBOUNCE_MS = 300L;
+
+    private final Handler debounceHandler = new Handler(Looper.getMainLooper());
+    private Runnable pendingSearchRunnable;
+    private ImageView ivNext;
+    private ImageView ivPrevious;
     private ImageView ivSearchResultList;
 
     private boolean enableSearchResultList = true;
@@ -63,38 +73,96 @@ public class CSearchToolbar extends RelativeLayout implements View.OnClickListen
         CViewUtils.applyViewBackground(this);
         AppCompatImageView tvComplete = findViewById(R.id.iv_search_back);
         etSearchKeywords = findViewById(R.id.et_search_keywords);
-        ImageView ivNext = findViewById(R.id.iv_search_next);
-        ImageView ivPrevious = findViewById(R.id.iv_search_previous);
+        ivNext = findViewById(R.id.iv_search_next);
+        ivPrevious = findViewById(R.id.iv_search_previous);
         ivSearchResultList = findViewById(R.id.iv_search_list);
         tvComplete.setOnClickListener(this);
         ivNext.setOnClickListener(this);
         ivPrevious.setOnClickListener(this);
         ivSearchResultList.setOnClickListener(this);
 
+        etSearchKeywords.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                scheduleDebouncedSearch(s != null ? s.toString() : "");
+            }
+        });
+
         etSearchKeywords.setOnEditorActionListener((v, actionId, event) -> {
-            if (actionId == EditorInfo.IME_ACTION_SEARCH){
-                startSearch(etSearchKeywords.getText().toString(), 1, list -> {
-                    searchTextInfos = list;
-                    boolean hasResult = list.size() > 0;
-                    ivPrevious.setVisibility(hasResult ? VISIBLE : INVISIBLE);
-                    ivNext.setVisibility(hasResult ? VISIBLE : INVISIBLE);
-                    if (enableSearchResultList){
-                        ivSearchResultList.setVisibility(hasResult ? VISIBLE : INVISIBLE);
-                    }
-                    if (hasResult) {
-                        CSearchTextInfo searchTextInfo = searchTextInfos.get(0);
-                        pdfView.getCPdfReaderView().getTextSearcher().searchBegin(searchTextInfo.page, searchTextInfo.textRangeIndex);
-                    }else {
-                        resetSearch();
-                        CToastUtil.showLongToast(context,R.string.tools_sorry_no_contents);
-                    }
-                });
+            if (actionId == EditorInfo.IME_ACTION_SEARCH) {
+                cancelPendingDebounce();
+                executeSearch(context, etSearchKeywords.getText().toString(), true);
                 etSearchKeywords.clearFocus();
                 CViewUtils.hideKeyboard(etSearchKeywords);
-                return false;
+                return true;
             }
             return false;
         });
+    }
+
+    private void scheduleDebouncedSearch(String keywords) {
+        cancelPendingDebounce();
+        if (TextUtils.isEmpty(keywords)) {
+            updateResultNavigationVisibility(false);
+            resetSearch();
+            cancelTask();
+            return;
+        }
+        pendingSearchRunnable = () -> executeSearch(getContext(), keywords, false);
+        debounceHandler.postDelayed(pendingSearchRunnable, SEARCH_DEBOUNCE_MS);
+    }
+
+    private void cancelPendingDebounce() {
+        if (pendingSearchRunnable != null) {
+            debounceHandler.removeCallbacks(pendingSearchRunnable);
+            pendingSearchRunnable = null;
+        }
+    }
+
+    private void updateResultNavigationVisibility(boolean hasResult) {
+        if (ivPrevious != null) {
+            ivPrevious.setVisibility(hasResult ? VISIBLE : INVISIBLE);
+        }
+        if (ivNext != null) {
+            ivNext.setVisibility(hasResult ? VISIBLE : INVISIBLE);
+        }
+        if (enableSearchResultList && ivSearchResultList != null) {
+            ivSearchResultList.setVisibility(hasResult ? VISIBLE : INVISIBLE);
+        }
+    }
+
+    private void executeSearch(Context context, String keywords, boolean showEmptyToast) {
+        if (pdfView == null) {
+            return;
+        }
+        startSearch(keywords, 1, list -> {
+            searchTextInfos = list;
+            boolean hasResult = list != null && list.size() > 0;
+            updateResultNavigationVisibility(hasResult);
+            if (hasResult) {
+                CSearchTextInfo searchTextInfo = searchTextInfos.get(0);
+                pdfView.getCPdfReaderView().getTextSearcher().searchBegin(searchTextInfo.page, searchTextInfo.textRangeIndex);
+            } else {
+                resetSearch();
+                if (showEmptyToast) {
+                    CToastUtil.showLongToast(context, R.string.tools_sorry_no_contents);
+                }
+            }
+        });
+    }
+
+    @Override
+    protected void onDetachedFromWindow() {
+        cancelPendingDebounce();
+        super.onDetachedFromWindow();
     }
 
     private void cancelTask() {

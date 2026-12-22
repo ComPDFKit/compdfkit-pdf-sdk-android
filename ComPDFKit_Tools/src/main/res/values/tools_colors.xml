@@ -2,6 +2,7 @@
 <resources>
 
     <color name="tools_search_result_text_highlight">#FFEC66</color>
+    <color name="tools_search_result_text_highlight_foreground">#1A1A1A</color>
     <color name="tools_pdf_view_ctrl_background_color">#efefef</color>
     <color name="tools_pdf_view_ctrl_background_color_dark">#191b1f</color>
     <color name="tools_pdf_view_ctrl_background_color_reseda">#BFCDE6D0</color>
@@ -58,7 +59,8 @@
     <color name="tools_dark_color_background">#414347</color>
     <color name="tools_dark_subtitle_1_color">#FFFFFF</color>
     <color name="tools_dark_text_color_primary">#FFFFFF</color>
-    <color name="tools_dark_text_color_secondary">#FFFFFF</color>
+    <color name="tools_dark_text_color_secondary">#B3FFFFFF</color>
+    <color name="tools_dark_text_color_hint">#80FFFFFF</color>
     <color name="tools_dark_text_color_primary_inverse">#CC000000</color>
     <color name="tools_dark_reader_setting_head_bg_color">#303238</color>
 

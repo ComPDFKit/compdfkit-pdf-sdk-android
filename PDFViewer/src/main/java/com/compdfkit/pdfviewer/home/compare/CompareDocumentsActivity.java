@@ -22,6 +22,8 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.transition.Fade;
+import androidx.transition.TransitionManager;
 
 import com.compdfkit.core.document.CPDFDocument;
 import com.compdfkit.pdfviewer.R;
@@ -351,8 +353,11 @@ public class CompareDocumentsActivity extends AppCompatActivity {
     }
 
     private void updateControls() {
+        TransitionManager.beginDelayedTransition(binding.getRoot(), new Fade().setDuration(180));
         binding.btnShowDifferences.setEnabled(!running);
         binding.progressBar.setVisibility(running ? View.VISIBLE : View.GONE);
+        binding.llLoadingPlaceholder.setVisibility(
+                running && resultDocument == null ? View.VISIBLE : View.GONE);
     }
 
     private void clearResult() {
@@ -381,6 +386,8 @@ public class CompareDocumentsActivity extends AppCompatActivity {
         }
         resultDocument = document;
         resultFile = file;
+        TransitionManager.beginDelayedTransition(binding.getRoot(), new Fade().setDuration(180));
+        binding.llLoadingPlaceholder.setVisibility(View.GONE);
         binding.flReader.setVisibility(View.VISIBLE);
         binding.readerView.setPDFDocument(document);
     }

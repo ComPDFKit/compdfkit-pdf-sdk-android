@@ -10,6 +10,9 @@
 package com.compdfkit.tools.docseditor.drag;
 
 
+import android.view.HapticFeedbackConstants;
+
+import androidx.interpolator.view.animation.FastOutSlowInInterpolator;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -103,14 +106,25 @@ public class CDefaultItemTouchHelpCallback extends ItemTouchHelper.Callback {
         return 0;
     }
 
+    private static final float DRAG_SCALE = 0.94f;
+    private static final float DRAG_ALPHA = 0.92f;
+    private static final float DRAG_TRANSLATION_Z_DP = 8f;
+    private static final long DRAG_ANIM_DURATION_MS = 140L;
+
     @Override
     public void onSelectedChanged(RecyclerView.ViewHolder viewHolder, int actionState) {
         super.onSelectedChanged(viewHolder, actionState);
         if (actionState != ItemTouchHelper.ACTION_STATE_IDLE && null != viewHolder) {
-
-            viewHolder.itemView.setScaleX(0.7f);
-            viewHolder.itemView.setScaleY(0.7f);
-
+            float liftPx = DRAG_TRANSLATION_Z_DP * viewHolder.itemView.getResources().getDisplayMetrics().density;
+            viewHolder.itemView.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
+            viewHolder.itemView.animate()
+                    .scaleX(DRAG_SCALE)
+                    .scaleY(DRAG_SCALE)
+                    .alpha(DRAG_ALPHA)
+                    .translationZ(liftPx)
+                    .setDuration(DRAG_ANIM_DURATION_MS)
+                    .setInterpolator(new FastOutSlowInInterpolator())
+                    .start();
 
             if (isCanDrag && !isDraging) {
                 sourcePosition = viewHolder.getAdapterPosition();
@@ -130,9 +144,14 @@ public class CDefaultItemTouchHelpCallback extends ItemTouchHelper.Callback {
     public void clearView(RecyclerView recyclerView, RecyclerView.ViewHolder viewHolder) {
         super.clearView(recyclerView, viewHolder);
         if (!recyclerView.isComputingLayout()) {
-   
-            viewHolder.itemView.setScaleX(1.0f);
-            viewHolder.itemView.setScaleY(1.0f);
+            viewHolder.itemView.animate()
+                    .scaleX(1.0f)
+                    .scaleY(1.0f)
+                    .alpha(1.0f)
+                    .translationZ(0f)
+                    .setDuration(DRAG_ANIM_DURATION_MS)
+                    .setInterpolator(new FastOutSlowInInterpolator())
+                    .start();
 
             if (isCanSwap) {
 

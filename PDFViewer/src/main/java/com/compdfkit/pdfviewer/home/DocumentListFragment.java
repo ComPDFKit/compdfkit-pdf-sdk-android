@@ -46,6 +46,8 @@ public class DocumentListFragment extends Fragment {
 
     private HomeFunBean.FunType funType;
 
+    private String pageTitle;
+
     private ActivityResultLauncher<Void> selectDocumentLauncher = registerForActivityResult(new CSelectPDFDocumentResultContract(), uri -> {
         if (uri != null) {
             enterFunctions(null, uri);
@@ -53,7 +55,14 @@ public class DocumentListFragment extends Fragment {
     });
 
     public static DocumentListFragment newInstance(HomeFunBean.FunType funType) {
+        return newInstance(funType, null);
+    }
+
+    public static DocumentListFragment newInstance(HomeFunBean.FunType funType, @Nullable String title) {
         Bundle args = new Bundle();
+        if (title != null) {
+            args.putString("pageTitle", title);
+        }
         DocumentListFragment fragment = new DocumentListFragment();
         fragment.setFunType(funType);
         fragment.setArguments(args);
@@ -78,6 +87,16 @@ public class DocumentListFragment extends Fragment {
             if (savedInstanceState != null && !TextUtils.isEmpty(savedInstanceState.getString("funType"))) {
                 funType = HomeFunBean.FunType.valueOf(savedInstanceState.getString("funType"));
             }
+        }
+        if (getArguments() != null) {
+            pageTitle = getArguments().getString("pageTitle");
+        }
+        if (TextUtils.isEmpty(pageTitle) && savedInstanceState != null) {
+            pageTitle = savedInstanceState.getString("pageTitle");
+        }
+        if (getActivity() instanceof HomeActivity) {
+            ((HomeActivity) getActivity()).showSubpageToolbar(
+                    !TextUtils.isEmpty(pageTitle) ? pageTitle : (funType != null ? funType.name() : null));
         }
         initDocumentList();
         binding.fabAdd.setOnClickListener(v -> {
@@ -117,7 +136,11 @@ public class DocumentListFragment extends Fragment {
                             enterFunctions(pdfFile.getAbsolutePath(), null);
                         }
                     } catch (CPDFDocumentException e) {
-
+                        if (getContext() != null) {
+                            android.widget.Toast.makeText(getContext(),
+                                    R.string.viewer_create_blank_failed,
+                                    android.widget.Toast.LENGTH_SHORT).show();
+                        }
                     }
                 });
                 blankPageDialogFragment.show(getChildFragmentManager(), "blank page");
@@ -159,7 +182,12 @@ public class DocumentListFragment extends Fragment {
 
     @Override
     public void onSaveInstanceState(@NonNull Bundle outState) {
-        outState.putString("funType", funType.name());
+        if (funType != null) {
+            outState.putString("funType", funType.name());
+        }
+        if (!TextUtils.isEmpty(pageTitle)) {
+            outState.putString("pageTitle", pageTitle);
+        }
         super.onSaveInstanceState(outState);
     }
 }

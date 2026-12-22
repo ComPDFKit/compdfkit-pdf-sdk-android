@@ -1,15 +1,16 @@
 <!-- res/anim/popup_exit.xml -->
-<set xmlns:android="http://schemas.android.com/apk/res/android">
+<set xmlns:android="http://schemas.android.com/apk/res/android"
+    android:interpolator="@android:interpolator/accelerate_cubic">
     <alpha
-        android:duration="100"
+        android:duration="140"
         android:fromAlpha="1.0"
         android:toAlpha="0.0"/>
     <scale
-        android:duration="100"
+        android:duration="140"
         android:fromXScale="1.0"
         android:fromYScale="1.0"
         android:pivotX="50%"
         android:pivotY="30%"
-        android:toXScale="0.9"
-        android:toYScale="0.9" />
+        android:toXScale="0.92"
+        android:toYScale="0.92" />
 </set>

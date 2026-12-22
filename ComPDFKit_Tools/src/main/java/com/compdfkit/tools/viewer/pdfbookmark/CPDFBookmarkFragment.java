@@ -34,6 +34,7 @@ import com.compdfkit.tools.common.utils.viewutils.CViewUtils;
 import com.compdfkit.tools.common.views.pdfview.CPDFViewCtrl;
 import com.compdfkit.tools.viewer.pdfbookmark.adapter.CPDFBookmarkListAdapter;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
+import com.google.android.material.snackbar.Snackbar;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -84,7 +85,30 @@ public class CPDFBookmarkFragment extends CBasicThemeFragment {
         bookmarkListAdapter.setDisplayPageIndexListener(displayPageIndexListener);
         bookmarkListAdapter.setDeleteBookmarkClickListener((bookmark, index) -> {
             if (pdfView != null) {
-                pdfView.getCPdfReaderView().getPDFDocument().removeBookmark(bookmark.getPageIndex());
+                CPDFDocument document = pdfView.getCPdfReaderView().getPDFDocument();
+                if (document != null) {
+                    int pageIndex = bookmark.getPageIndex();
+                    String title = bookmark.getTitle();
+                    String date = bookmark.getDate();
+                    document.removeBookmark(pageIndex);
+                    updateBookmarkList();
+                    View anchor = getView();
+                    if (anchor != null) {
+                        Snackbar.make(anchor, R.string.tools_bookmark_deleted, Snackbar.LENGTH_LONG)
+                                .setAction(R.string.tools_undo, v -> {
+                                    CPDFDocument currentDoc = pdfView.getCPdfReaderView().getPDFDocument();
+                                    if (currentDoc != null) {
+                                        String restoreDate = date != null
+                                                ? date
+                                                : CPDFDate.toStandardDate(TTimeUtil.getCurrentDate());
+                                        currentDoc.addBookmark(new CPDFBookmark(pageIndex, title, restoreDate));
+                                        updateBookmarkList();
+                                    }
+                                })
+                                .show();
+                    }
+                    return;
+                }
             }
             updateBookmarkList();
         });

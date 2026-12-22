@@ -11,9 +11,9 @@ In addition to the `ComPDFKit_Tools` module source code, we also provide a Gradl
 
 ```diff
 dependencies {
-  implementation 'com.compdf:compdfkit:2.2.1'
-  implementation 'com.compdf:compdfkit-ui:2.2.1'
-+  implementation 'com.compdf:compdfkit-tools:2.2.1'
+  implementation 'com.compdf:compdfkit:3.4.0'
+  implementation 'com.compdf:compdfkit-ui:3.4.0'
++  implementation 'com.compdf:compdfkit-tools:3.4.0'
 }
 ```
 

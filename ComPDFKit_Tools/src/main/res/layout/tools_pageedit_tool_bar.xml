@@ -3,6 +3,8 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="wrap_content"
     android:layout_height="?android:attr/actionBarSize"
+    android:fadingEdgeLength="24dp"
+    android:requiresFadingEdge="horizontal"
     android:scrollbarThumbHorizontal="@drawable/tools_bg_scroll_bar_thumb"
     >
 

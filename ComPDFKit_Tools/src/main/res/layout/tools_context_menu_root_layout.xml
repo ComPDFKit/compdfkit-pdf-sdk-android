@@ -11,7 +11,9 @@
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
+        android:fadingEdgeLength="20dp"
         android:overScrollMode="never"
+        android:requiresFadingEdge="horizontal"
         android:scrollbars="none"
         android:scrollbarThumbHorizontal="@drawable/tools_bg_scroll_bar_thumb"
         >

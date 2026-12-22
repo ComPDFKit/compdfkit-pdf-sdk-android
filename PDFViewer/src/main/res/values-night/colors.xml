@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="viewer_fun_icon_bg">#2E3748</color>
+    <color name="viewer_divider_color">#29FFFFFF</color>
+    <color name="viewer_sheet_handle">#4DFFFFFF</color>
+</resources>

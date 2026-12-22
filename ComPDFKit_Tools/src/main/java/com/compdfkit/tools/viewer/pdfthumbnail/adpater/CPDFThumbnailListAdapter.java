@@ -25,6 +25,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.bumptech.glide.Glide;
 import com.bumptech.glide.RequestBuilder;
 import com.bumptech.glide.load.engine.DiskCacheStrategy;
+import com.bumptech.glide.load.resource.bitmap.BitmapTransitionOptions;
 import com.compdfkit.core.document.CPDFDocument;
 import com.compdfkit.tools.R;
 import com.compdfkit.tools.common.interfaces.COnSetPDFDisplayPageIndexListener;
@@ -69,6 +70,7 @@ public class CPDFThumbnailListAdapter extends RecyclerView.Adapter<CPDFThumbnail
                 .load(wrapper)
                 .listener(CPDFGlideLogUtils.createRequestListener(wrapper))
                 .diskCacheStrategy(DiskCacheStrategy.NONE)
+                .transition(BitmapTransitionOptions.withCrossFade(150))
                 .override(size[0], size[1]);
         requestBuilder
                 .into(holder.ivThumbnailImage);
